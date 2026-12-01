@@ -262,6 +262,13 @@ const educationalGames = {
         desc: "Sürükleyici hikâyeleri okuyup ana düşünceyi, olay örgüsünü ve kritik detayları yakalayarak doğru özet adımlarını keşfedeceğiniz interaktif Türkçe oyunu.",
         url: "https://sites.google.com/view/ozetckarmamacerasi-hikye-oyunu/full-page-embed",
         frameTitle: "Özet Çıkarma Macerası — Oyun Ekranı"
+    },
+    deyim: {
+        title: "🧩 Boşluğu Doldur: Deyim & Atasözü Ustası",
+        badge: "Tüm Sınıflar • Deyimler & Atasözleri",
+        desc: "Atasözleri ve deyimlerdeki eksik sözcükleri doğru seçeneklerle tamamlayarak puan toplayacağınız, anlamlarını pekiştiren eğlenceli Türkçe oyunu.",
+        url: "bosluk-doldur-deyim-atasozu.html",
+        frameTitle: "Boşluğu Doldur: Deyim & Atasözü Ustası — Oyun Ekranı"
     }
 };
 
@@ -285,39 +292,23 @@ window.switchGame = function(gameKey) {
     if (frameTitleEl) frameTitleEl.innerText = game.frameTitle;
     if (frameEl) frameEl.src = game.url;
 
-    // Seçici butonların görsel aktiflik durumu
-    const btnGenel = document.getElementById('game-btn-genel');
-    const btnOzet = document.getElementById('game-btn-ozet');
-
-    if (btnGenel && btnOzet) {
-        if (gameKey === 'genel') {
-            btnGenel.className = "game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-amber-600 bg-amber-50/70 dark:bg-amber-950/40 shadow-md";
-            const statGenel = btnGenel.querySelector('.game-status-label');
-            if (statGenel) {
-                statGenel.innerHTML = `<i class="ph-bold ph-play-circle text-base"></i> Aktif Oyun`;
-                statGenel.className = "game-status-label text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1";
-            }
-
-            btnOzet.className = "game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400";
-            const statOzet = btnOzet.querySelector('.game-status-label');
-            if (statOzet) {
-                statOzet.innerHTML = `<i class="ph-bold ph-arrow-circle-right text-base"></i> Oynamak İçin Seç`;
-                statOzet.className = "game-status-label text-xs font-bold text-slate-400 flex items-center gap-1";
+    // Seçici butonların görsel aktiflik durumu (tüm oyunlar için dinamik)
+    Object.keys(educationalGames).forEach(key => {
+        const btn = document.getElementById('game-btn-' + key);
+        if (!btn) return;
+        const stat = btn.querySelector('.game-status-label');
+        if (key === gameKey) {
+            btn.className = "game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-amber-600 bg-amber-50/70 dark:bg-amber-950/40 shadow-md";
+            if (stat) {
+                stat.innerHTML = `<i class="ph-bold ph-play-circle text-base"></i> Aktif Oyun`;
+                stat.className = "game-status-label text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1";
             }
         } else {
-            btnOzet.className = "game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-amber-600 bg-amber-50/70 dark:bg-amber-950/40 shadow-md";
-            const statOzet = btnOzet.querySelector('.game-status-label');
-            if (statOzet) {
-                statOzet.innerHTML = `<i class="ph-bold ph-play-circle text-base"></i> Aktif Oyun`;
-                statOzet.className = "game-status-label text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1";
-            }
-
-            btnGenel.className = "game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400";
-            const statGenel = btnGenel.querySelector('.game-status-label');
-            if (statGenel) {
-                statGenel.innerHTML = `<i class="ph-bold ph-arrow-circle-right text-base"></i> Oynamak İçin Seç`;
-                statGenel.className = "game-status-label text-xs font-bold text-slate-400 flex items-center gap-1";
+            btn.className = "game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400";
+            if (stat) {
+                stat.innerHTML = `<i class="ph-bold ph-arrow-circle-right text-base"></i> Oynamak İçin Seç`;
+                stat.className = "game-status-label text-xs font-bold text-slate-400 flex items-center gap-1";
             }
         }
-    }
+    });
 };

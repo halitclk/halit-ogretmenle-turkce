@@ -68,7 +68,7 @@
                             Halit Öğretmenle Türkçe
                             <span class="inline-block w-2 h-2 rounded-full bg-amber-500" title="Aktif Ortaokul Öğretmeni"></span>
                         </span>
-                        <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Halit Öğretmen • Ortaokul Türkçe & LGS Danışmanı</span>
+                        <span class="block text-xs text-slate-500 dark:text-slate-400 font-medium">Halit Öğretmen • Ortaokul Türkçe Öğretmeni</span>
                     </div>
                 </a>
 
@@ -181,7 +181,7 @@
 
                                 <div class="mt-5 text-center">
                                     <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Halit Öğretmen</h3>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ortaokul Türkçe Öğretmeni & LGS Danışmanı</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Ortaokul Türkçe Öğretmeni</p>
                                     
                                     <!-- İlham Verici Söz -->
                                     <div class="mt-4 p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 text-[11px] text-amber-900 dark:text-amber-300 italic font-serif">
@@ -578,8 +578,8 @@
                     <p class="text-slate-500 dark:text-slate-400 text-sm mt-3">Türkçe dersi konularını eğlenceli kurgularla pekiştiren, kelime dağarcığını geliştiren interaktif oyun alanı.</p>
                 </div>
 
-                <!-- Oyun Seçici Kartları (1. ve 2. Oyun) -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                <!-- Oyun Seçici Kartları (1., 2. ve 3. Oyun) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                     <!-- 1. Oyun Kartı: Genel Anlamlı Kelimeler Macerası -->
                     <button onclick="switchGame('genel')" id="game-btn-genel" class="game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-amber-600 bg-amber-50/70 dark:bg-amber-950/40 shadow-md">
                         <div class="flex items-center justify-between mb-2">
@@ -606,6 +606,20 @@
                             <span>📖 Özet Çıkarma Macerası (Hikâye Oyunu)</span>
                         </h4>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hikâye metinlerini analiz etme, ana fikir bulma ve doğru özet adımları.</p>
+                    </button>
+
+                    <!-- 3. Oyun Kartı: Boşluğu Doldur (Deyim & Atasözü Ustası) -->
+                    <button onclick="switchGame('deyim')" id="game-btn-deyim" class="game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-400">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-300">Tüm Sınıflar</span>
+                            <span class="game-status-label text-xs font-bold text-slate-400 flex items-center gap-1">
+                                <i class="ph-bold ph-arrow-circle-right text-base"></i> Oynamak İçin Seç
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                            <span>🧩 Boşluğu Doldur: Deyim & Atasözü Ustası</span>
+                        </h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Atasözleri ve deyimlerdeki eksik sözcükleri bulup anlamlarını pekiştirme.</p>
                     </button>
                 </div>
 

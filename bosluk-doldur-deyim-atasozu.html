@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boşluğu Doldur: Deyim & Atasözü Ustası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF4E4;
+    --ink:#2B2620;
+    --rust:#B5502F;
+    --moss:#5F7A4F;
+    --gold:#D9A441;
+    --plum:#6A4C6E;
+    --card:#FFFDF7;
+    --line:#E4D6B8;
+    --ok:#4C8B4A;
+    --bad:#C0523A;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Nunito', sans-serif;
+    background:
+      linear-gradient(180deg, rgba(181,80,47,0.05), transparent 200px),
+      var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:20px;
+  }
+  h1,h2,h3{font-family:'Fraunces', serif; margin:0;}
+  .wrap{max-width:760px; margin:0 auto;}
+
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    border-bottom:3px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  header h1{font-size:1.6rem; color:var(--rust);}
+  header p{margin:4px 0 0; font-size:0.9rem; opacity:0.75;}
+  .score-badge{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1.1rem;
+    background:var(--ink);
+    color:var(--paper);
+    padding:8px 18px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  nav{display:flex; gap:10px; margin-bottom:18px;}
+  nav button{
+    flex:1;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:1rem;
+    padding:12px;
+    border:2px solid var(--ink);
+    background:var(--card);
+    color:var(--ink);
+    border-radius:10px;
+    cursor:pointer;
+  }
+  nav button.active{background:var(--ink); color:var(--paper);}
+
+  .progress-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:0.85rem;
+    opacity:0.7;
+    margin-bottom:8px;
+  }
+  .progress-bar{
+    height:8px;
+    background:var(--line);
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:18px;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--gold);
+    transition:width .3s ease;
+  }
+
+  section.panel{
+    background:var(--card);
+    border:2px solid var(--ink);
+    border-radius:16px;
+    padding:26px;
+    box-shadow:5px 5px 0 rgba(43,38,32,0.12);
+    min-height:360px;
+  }
+  .hidden{display:none !important;}
+
+  .meaning-box{
+    background:#F3EBD8;
+    border-left:4px solid var(--plum);
+    padding:12px 16px;
+    border-radius:6px;
+    font-size:0.95rem;
+    margin-bottom:18px;
+    font-style:italic;
+  }
+
+  .sentence{
+    font-family:'Fraunces', serif;
+    font-size:1.35rem;
+    line-height:1.6;
+    text-align:center;
+    margin:16px 0 26px;
+  }
+  .blank-fill{
+    display:inline-block;
+    min-width:70px;
+    border-bottom:3px solid var(--rust);
+    padding:0 4px;
+    font-weight:700;
+    color:var(--rust);
+  }
+  .blank-fill.correct{color:var(--ok); border-color:var(--ok);}
+
+  .blank-group{
+    margin-bottom:20px;
+  }
+  .blank-group h4{
+    font-size:0.85rem;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    opacity:0.6;
+    margin-bottom:8px;
+    font-family:'Nunito', sans-serif;
+    font-weight:700;
+  }
+  .options-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .opt-btn{
+    font-family:'Nunito', sans-serif;
+    font-weight:700;
+    font-size:0.95rem;
+    padding:10px 16px;
+    border:2px solid var(--ink);
+    border-radius:8px;
+    background:var(--paper);
+    cursor:pointer;
+  }
+  .opt-btn:hover{background:var(--line);}
+  .opt-btn.correct{background:var(--ok); color:#fff; border-color:var(--ok);}
+  .opt-btn.wrong{background:var(--bad); color:#fff; border-color:var(--bad);}
+  .opt-btn:disabled{cursor:default;}
+
+  #feedback{
+    min-height:30px;
+    font-weight:700;
+    text-align:center;
+    margin:10px 0;
+  }
+  #next-btn{
+    display:block;
+    margin:14px auto 0;
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    padding:10px 26px;
+    border-radius:999px;
+    border:2px solid var(--ink);
+    background:var(--gold);
+    cursor:pointer;
+  }
+
+  footer{
+    text-align:center;
+    margin-top:16px;
+    font-size:0.8rem;
+    opacity:0.55;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Boşluğu Doldur</h1>
+      <p>Deyim & Atasözü Ustası — Zor Seviye</p>
+    </div>
+    <div class="score-badge">Puan: <span id="score">0</span></div>
+  </header>
+
+  <nav>
+    <button class="mode-btn active" data-mode="proverb">📜 Atasözleri (2 Boşluk)</button>
+    <button class="mode-btn" data-mode="idiom">🖋️ Deyimler</button>
+  </nav>
+
+  <div class="progress-row">
+    <span id="progress-label">Soru 1 / 30</span>
+    <span id="mode-label">Atasözü modu</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+  <section class="panel">
+    <div class="meaning-box" id="meaning-box"></div>
+    <div class="sentence" id="sentence"></div>
+    <div id="blanks-area"></div>
+    <div id="feedback"></div>
+    <button id="next-btn" class="hidden">Sıradaki Soru ➜</button>
+  </section>
+
+  <footer>Boşluğu Doldur — ortaokul öğrencileri için deyim ve atasözü alıştırması</footer>
+</div>
+
+<script>
+/* ============ VERİ ============ */
+const PROVERBS = [
+  {parts:["Ağaç ","","  iken ","",""], template:"Ağaç {1} iken {2}.",
+   b1:{correct:"yaş", options:["yaş","kuru","yaşlı","taze"]},
+   b2:{correct:"eğilir", options:["eğilir","kırılır","büyür","kurur"]},
+   meaning:"İnsan küçük yaşta eğitilmelidir."},
+
+  {template:"Ak {1} kara {2} içindir.",
+   b1:{correct:"akçe", options:["akçe","koyun","bulut","taş"]},
+   b2:{correct:"gün", options:["gün","gece","kış","yol"]},
+   meaning:"Çalışarak biriktirdiğimiz para, zor günde bizi kurtarır."},
+
+  {template:"Akıl {1} değil {2}.",
+   b1:{correct:"yaşta", options:["yaşta","boyda","güçte","parada"]},
+   b2:{correct:"baştadır", options:["baştadır","gönüldedir","sözdedir","eldedir"]},
+   meaning:"Akıllı olmak yaşla değil, kişinin kendisiyle ilgilidir."},
+
+  {template:"Ateş {1} yeri {2}.",
+   b1:{correct:"düştüğü", options:["düştüğü","geçtiği","bastığı","aydınlattığı"]},
+   b2:{correct:"yakar", options:["yakar","aydınlatır","ısıtır","söndürür"]},
+   meaning:"Bir olayın acısını en çok o olayı yaşayan hisseder."},
+
+  {template:"Balık {1} {2}.",
+   b1:{correct:"baştan", options:["baştan","kuyruktan","sudan","ağızdan"]},
+   b2:{correct:"kokar", options:["kokar","ölür","büyür","yüzer"]},
+   meaning:"Bir topluluktaki bozulma genellikle yöneticiden kaynaklanır."},
+
+  {template:"Baş başa {1} taş yerinden {2}.",
+   b1:{correct:"vermeyince", options:["vermeyince","tutmayınca","sarılmayınca","konuşmayınca"]},
+   b2:{correct:"kalkmaz", options:["kalkmaz","yuvarlanmaz","kırılmaz","düşmez"]},
+   meaning:"İş birliği olmadan başarıya ulaşılamaz."},
+
+  {template:"Birlikten {1} {2}.",
+   b1:{correct:"kuvvet", options:["kuvvet","akıl","para","huzur"]},
+   b2:{correct:"doğar", options:["doğar","gelir","biter","kaybolur"]},
+   meaning:"Dayanışma ve beraberlik başarı getirir."},
+
+  {template:"{1} işini yarına {2}.",
+   b1:{correct:"Bugünün", options:["Bugünün","Yarının","Dünün","Haftanın"]},
+   b2:{correct:"bırakma", options:["bırakma","atma","unutma","değiştirme"]},
+   meaning:"Her şeyi vaktinde yapmak, ertelememek gerekir."},
+
+  {template:"Damlaya damlaya {1} {2}.",
+   b1:{correct:"göl", options:["göl","deniz","nehir","çay"]},
+   b2:{correct:"olur", options:["olur","taşar","kurur","akar"]},
+   meaning:"Küçük kazançlar zamanla büyür."},
+
+  {template:"Demir {1} {2}.",
+   b1:{correct:"tavında", options:["tavında","sıcakken","örsünde","ateşte"]},
+   b2:{correct:"dövülür", options:["dövülür","işlenir","erir","kırılır"]},
+   meaning:"Her işin uygun bir zamanı vardır."},
+
+  {template:"Görünen {1} kılavuz {2}.",
+   b1:{correct:"köy", options:["köy","dağ","yol","ışık"]},
+   b2:{correct:"istemez", options:["istemez","ister","bulmaz","sevmez"]},
+   meaning:"Ne kadar gizlense de gerçekler ortadadır."},
+
+  {template:"Gün {1} neler {2}.",
+   b1:{correct:"doğmadan", options:["doğmadan","batmadan","ağarmadan","çıkmadan"]},
+   b2:{correct:"doğar", options:["doğar","biter","değişir","olur"]},
+   meaning:"Beklenmedik anda umut verici durumlarla karşılaşılabilir."},
+
+  {template:"Güneş {1} eve doktor {2}.",
+   b1:{correct:"girmeyen", options:["girmeyen","değmeyen","doğmayan","ısınmayan"]},
+   b2:{correct:"girer", options:["girer","gelir","uğrar","koşar"]},
+   meaning:"Güneşsiz evde hastalık eksik olmaz."},
+
+  {template:"Her {1} {2} olur.",
+   b1:{correct:"çok", options:["çok","büyük","iyi","tam"]},
+   b2:{correct:"azdan", options:["azdan","küçükten","ufaktan","damladan"]},
+   meaning:"Çoğu, azların birikmesiyle oluşur."},
+
+  {template:"İki {1} bir {2} oynamaz.",
+   b1:{correct:"cambaz", options:["cambaz","kurnaz","usta","ortak"]},
+   b2:{correct:"ipte", options:["ipte","yolda","sahnede","evde"]},
+   meaning:"İki kurnaz kişi bir arada iş yapamaz."},
+
+  {template:"Kargaya {1} {2} görünür.",
+   b1:{correct:"yavrusu", options:["yavrusu","çocuğu","kuzusu","evladı"]},
+   b2:{correct:"şahin", options:["şahin","kartal","güvercin","bülbül"]},
+   meaning:"İnsan sevdiklerini olduğundan üstün görür."},
+
+  {template:"Kol {1}, yen {2} kalır.",
+   b1:{correct:"kırılır", options:["kırılır","incinir","sızlar","morarır"]},
+   b2:{correct:"içinde", options:["içinde","altında","üstünde","yanında"]},
+   meaning:"Yakınlar arasındaki sorun dışarıya taşırılmamalıdır."},
+
+  {template:"Körler {1} şaşılar {2} olur.",
+   b1:{correct:"memleketinde", options:["memleketinde","ülkesinde","köyünde","evinde"]},
+   b2:{correct:"padişah", options:["padişah","vezir","kral","ağa"]},
+   meaning:"Bilgisizler arasında az bilen kimse üstün sayılır."},
+
+  {template:"Nerde {1} orda {2}.",
+   b1:{correct:"birlik", options:["birlik","güç","akıl","para"]},
+   b2:{correct:"dirlik", options:["dirlik","huzur","zenginlik","başarı"]},
+   meaning:"Birlik olan yerde huzur olur."},
+
+  {template:"Otu {1}, {2} bak.",
+   b1:{correct:"çek", options:["çek","kes","topla","sök"]},
+   b2:{correct:"köküne", options:["köküne","dalına","yaprağına","gövdesine"]},
+   meaning:"Bir kişiyi anlamak için soyuna, geçmişine bakmak gerekir."},
+
+  {template:"Paça {1} balık {2}.",
+   b1:{correct:"ıslanmadan", options:["ıslanmadan","yorulmadan","üşümeden","kirlenmeden"]},
+   b2:{correct:"tutulmaz", options:["tutulmaz","yakalanmaz","bulunmaz","avlanmaz"]},
+   meaning:"Emek vermeden kazanç elde edilemez."},
+
+  {template:"Perşembenin {1} {2} bellidir.",
+   b1:{correct:"gelişi", options:["gelişi","geçişi","başlangıcı","sonu"]},
+   b2:{correct:"çarşambadan", options:["çarşambadan","salıdan","pazardan","cumadan"]},
+   meaning:"Bir işin sonucu, gidişinden belli olur."},
+
+  {template:"Sen {1} korkma, iş {2} korksun.",
+   b1:{correct:"işten", options:["işten","zordan","yorgunluktan","sorumluluktan"]},
+   b2:{correct:"senden", options:["senden","ondan","bizden","herkesten"]},
+   meaning:"İşi büyütmeden, azimle ve gözünü korkutmadan çalış."},
+
+  {template:"Söz {1} sükût {2}.",
+   b1:{correct:"gümüşse", options:["gümüşse","altınsa","elmassa","incise"]},
+   b2:{correct:"altındır", options:["altındır","gümüştür","elmastır","mücevherdir"]},
+   meaning:"Susmak bazen konuşmaktan daha değerlidir."},
+
+  {template:"Tavşan dağa {1}, dağın {2} olmamış.",
+   b1:{correct:"küsmüş", options:["küsmüş","kızmış","darılmış","gücenmiş"]},
+   b2:{correct:"haberi", options:["haberi","bilgisi","fikri","ilgisi"]},
+   meaning:"Önemsiz kişinin küsmesi, önemli kişiyi etkilemez."},
+
+  {template:"Yanlış {1} {2} döner.",
+   b1:{correct:"hesap", options:["hesap","karar","iş","söz"]},
+   b2:{correct:"Bağdat'tan", options:["Bağdat'tan","İstanbul'dan","Konya'dan","Kayseri'den"]},
+   meaning:"Yanlış olan şey er ya da geç ortaya çıkar ve düzeltilir."},
+
+  {template:"Yuvayı {1} {2} kuştur.",
+   b1:{correct:"yapan", options:["yapan","kuran","ören","bağlayan"]},
+   b2:{correct:"dişi", options:["dişi","erkek","yavru","genç"]},
+   meaning:"Ailenin düzenini sağlayan kadındır."},
+
+  {template:"Zenginin {1} züğürdün {2} yorar.",
+   b1:{correct:"malı", options:["malı","parası","evi","atı"]},
+   b2:{correct:"çenesini", options:["çenesini","dilini","kafasını","ağzını"]},
+   meaning:"Yoksul kişi, zenginin malını konuşarak vakit geçirir."},
+
+  {template:"Bin {1} de bir {2} danış.",
+   b1:{correct:"bilsen", options:["bilsen","düşünsen","çalışsan","uğraşsan"]},
+   b2:{correct:"bilene", options:["bilene","ustaya","büyüğe","öğretmene"]},
+   meaning:"Ne kadar bilgili olursan ol, daha bilgili birine danış."},
+
+  {template:"Dereyi {1} paçayı {2}.",
+   b1:{correct:"görmeden", options:["görmeden","geçmeden","bulmadan","ölçmeden"]},
+   b2:{correct:"sıvama", options:["sıvama","çıkarma","ıslatma","kaldırma"]},
+   meaning:"Bir işin sonucu kesinleşmeden ona hazırlanmaya başlama."},
+];
+
+const IDIOMS = [
+  {template:"{1} yakmak", correct:"Abayı", options:["Abayı","Mumu","Ateşi","Külü"], meaning:"Gönül verip âşık olmak."},
+  {template:"{1} çaylak", correct:"Acemi", options:["Acemi","Yeni","Genç","Toy"], meaning:"Tecrübesiz, beceriksiz kimse."},
+  {template:"{1} ağzından çıkarmak", correct:"Baklayı", options:["Baklayı","Fasulyeyi","Nohudu","Mercimeği"], meaning:"Gizlediği şeyi sonunda söylemek."},
+  {template:"{1} gibi (çok tatlı, adamakıllı)", correct:"Bal", options:["Bal","Şeker","Reçel","Pekmez"], meaning:"Çok tatlı ya da çok iyi, adamakıllı."},
+  {template:"{1} istifi", correct:"Balık", options:["Balık","Odun","Tahta","Kum"], meaning:"Çok sıkışık bir durumda olmak."},
+  {template:"{1} teline basmak", correct:"Bam", options:["Bam","Ana","Kalp","Can"], meaning:"Birinin duyarlı olduğu konuya dokunmak."},
+  {template:"{1} taşa vurmak", correct:"Baltayı", options:["Baltayı","Çekici","Nacağı","Kazmayı"], meaning:"Farkında olmadan kırıcı bir söz söylemek, pot kırmak."},
+  {template:"{1} yakın", correct:"Cana", options:["Cana","Gönle","Kalbe","Söze"], meaning:"Sevimli, sıcak davranan kimse."},
+  {template:"{1} gibi (canlı, çevik kimse)", correct:"Çakı", options:["Çakı","Bıçak","Kama","Bıçkı"], meaning:"Canlı, çevik, dinç kimse."},
+  {template:"{1} devirmek", correct:"Çam", options:["Çam","Ağaç","Kütük","Dal"], meaning:"Farkında olmadan pot kırmak, kırıcı söz söylemek."},
+  {template:"{1} kaldırmak", correct:"Dağa", options:["Dağa","Tepeye","Ormana","Yamaça"], meaning:"Birini zorla kaçırmak."},
+  {template:"{1} kuyruğu kopmak", correct:"Dananın", options:["Dananın","Buzağının","İneğin","Öküzün"], meaning:"Bir olayın patlak vermesi."},
+  {template:"{1} dürülmek", correct:"Defteri", options:["Defteri","Kitabı","Sayfası","Dosyası"], meaning:"İşten çıkarılmak ya da ölmek."},
+  {template:"{1} teri dökmek", correct:"Ecel", options:["Ecel","Korku","Ölüm","Kan"], meaning:"Korkudan ter içinde kalmak."},
+  {template:"{1} yağ sürmek", correct:"Ekmeğine", options:["Ekmeğine","Aşına","Çorbasına","Tabağına"], meaning:"Başkasının işine, istemeden de olsa, yarar sağlamak."},
+  {template:"{1} görse mertek sanır", correct:"Elifi", options:["Elifi","Harfi","Yazıyı","Kâğıdı"], meaning:"Okuma yazma bilmeyen, cahil kimse."},
+  {template:"{1} katırlarını ürkütmek", correct:"Fincancı", options:["Fincancı","Kasap","Bakkal","Çoban"], meaning:"Güçlü kimseleri rahatsız edecek davranışta bulunmak."},
+  {template:"Gemi {1} almak", correct:"azıya", options:["azıya","dizgine","yuları","freni"], meaning:"Söz dinlemez hâle gelmek."},
+  {template:"{1} kubbe yapmak", correct:"Habbeyi", options:["Habbeyi","Taneyi","Zerreyi","Kırıntıyı"], meaning:"Küçük bir şeyi olduğundan büyük göstermek."},
+  {template:"Hallaç {1} gibi atmak", correct:"pamuğu", options:["pamuğu","yünü","ipliği","kumaşı"], meaning:"Bir şeyi darmadağın etmek."},
+  {template:"{1} içinden fethetmek", correct:"Kaleyi", options:["Kaleyi","Şehri","Surları","Kapıyı"], meaning:"Karşı tarafın desteğini kazanarak başarıya ulaşmak."},
+  {template:"{1} su taşımak", correct:"Kalburla", options:["Kalburla","Elekle","Süzgeçle","Kepçeyle"], meaning:"Boşuna, sonuçsuz bir iş yapmak."},
+  {template:"Nalıncı {1} gibi kendine yontmak", correct:"keseri", options:["keseri","baltası","bıçağı","aleti"], meaning:"Her işte kendi çıkarını gözetmek."},
+  {template:"Mahşer {1}", correct:"midillisi", options:["midillisi","atı","tayı","eşeği"], meaning:"Fitneci, kısa boylu kimse."},
+  {template:"{1} yok yumurta yok", correct:"Fol", options:["Fol","Kabuk","Civciv","Tavuk"], meaning:"Ortada hiçbir neden yokken bir şeyi varmış gibi görmek."},
+];
+
+/* ============ OYUN MOTORU ============ */
+let mode = "proverb";
+let idx = 0;
+let score = 0;
+let order = [];
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+
+function currentSet(){ return mode === "proverb" ? PROVERBS : IDIOMS; }
+
+function newOrder(){
+  order = shuffle([...Array(currentSet().length).keys()]);
+  idx = 0;
+}
+
+function updateProgress(){
+  const total = currentSet().length;
+  document.getElementById('progress-label').textContent = `Soru ${idx+1} / ${total}`;
+  document.getElementById('mode-label').textContent = mode === "proverb" ? "Atasözü modu (2 boşluk)" : "Deyim modu";
+  document.getElementById('progress-fill').style.width = `${((idx)/total)*100}%`;
+}
+
+function renderQuestion(){
+  document.getElementById('next-btn').classList.add('hidden');
+  document.getElementById('feedback').textContent = "";
+  updateProgress();
+
+  const item = currentSet()[order[idx]];
+  document.getElementById('meaning-box').textContent = "💡 " + item.meaning;
+
+  const blanksArea = document.getElementById('blanks-area');
+  blanksArea.innerHTML = "";
+
+  if(mode === "proverb"){
+    let filled1 = false, filled2 = false;
+    const sentenceEl = document.getElementById('sentence');
+    function renderSentence(){
+      let s = item.template
+        .replace("{1}", `<span class="blank-fill${filled1?' correct':''}" id="fill1">${filled1?item.b1.correct:'_____'}</span>`)
+        .replace("{2}", `<span class="blank-fill${filled2?' correct':''}" id="fill2">${filled2?item.b2.correct:'_____'}</span>`);
+      sentenceEl.innerHTML = s;
+    }
+    renderSentence();
+
+    function makeGroup(labelText, blankData, onCorrect){
+      const group = document.createElement('div');
+      group.className = 'blank-group';
+      const h4 = document.createElement('h4');
+      h4.textContent = labelText;
+      group.appendChild(h4);
+      const row = document.createElement('div');
+      row.className = 'options-row';
+      shuffle(blankData.options).forEach(opt=>{
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = opt;
+        btn.addEventListener('click', ()=>{
+          if(btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+          if(opt === blankData.correct){
+            btn.classList.add('correct');
+            [...row.children].forEach(b=>b.disabled=true);
+            onCorrect();
+            score += 2;
+            document.getElementById('score').textContent = score;
+          } else {
+            btn.classList.add('wrong');
+            document.getElementById('feedback').style.color = 'var(--bad)';
+            document.getElementById('feedback').textContent = "Bu değil, tekrar dene!";
+          }
+        });
+        row.appendChild(btn);
+      });
+      group.appendChild(row);
+      return group;
+    }
+
+    function checkDone(){
+      if(filled1 && filled2){
+        document.getElementById('feedback').style.color = 'var(--ok)';
+        document.getElementById('feedback').textContent = "Harika, atasözünü tamamladın! 🎉";
+        document.getElementById('next-btn').classList.remove('hidden');
+      }
+    }
+
+    const g1 = makeGroup("1. Boşluk", item.b1, ()=>{ filled1 = true; renderSentence(); checkDone(); });
+    const g2 = makeGroup("2. Boşluk", item.b2, ()=>{ filled2 = true; renderSentence(); checkDone(); });
+    blanksArea.appendChild(g1);
+    blanksArea.appendChild(g2);
+
+  } else {
+    const sentenceEl = document.getElementById('sentence');
+    function renderSentence(filled){
+      sentenceEl.innerHTML = item.template.replace("{1}", `<span class="blank-fill${filled?' correct':''}" id="fill1">${filled?item.correct:'_____'}</span>`);
+    }
+    renderSentence(false);
+
+    const group = document.createElement('div');
+    group.className = 'blank-group';
+    const row = document.createElement('div');
+    row.className = 'options-row';
+    shuffle(item.options).forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', ()=>{
+        if(btn.classList.contains('correct') || btn.classList.contains('wrong')) return;
+        if(opt === item.correct){
+          btn.classList.add('correct');
+          [...row.children].forEach(b=>b.disabled=true);
+          renderSentence(true);
+          score += 1;
+          document.getElementById('score').textContent = score;
+          document.getElementById('feedback').style.color = 'var(--ok)';
+          document.getElementById('feedback').textContent = "Aferin, doğru deyim! 🎉";
+          document.getElementById('next-btn').classList.remove('hidden');
+        } else {
+          btn.classList.add('wrong');
+          document.getElementById('feedback').style.color = 'var(--bad)';
+          document.getElementById('feedback').textContent = "Olmadı, tekrar dene!";
+        }
+      });
+      row.appendChild(btn);
+    });
+    group.appendChild(row);
+    blanksArea.appendChild(group);
+  }
+}
+
+document.getElementById('next-btn').addEventListener('click', ()=>{
+  idx++;
+  if(idx >= currentSet().length){
+    idx = 0;
+    newOrder();
+  }
+  renderQuestion();
+});
+
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    newOrder();
+    renderQuestion();
+  });
+});
+
+newOrder();
+renderQuestion();
+</script>
+</body>
+</html>
