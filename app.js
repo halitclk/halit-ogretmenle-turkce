@@ -13,7 +13,7 @@ const materialsData = [
         color: "text-amber-600 bg-amber-50 dark:bg-amber-950/40",
         downloads: 1240,
         description: "İsim-fiil, sıfat-fiil ve zarf-fiil ekleri, kalıcı isim tuzakları ve 25 adet MEB tarzı çıkmış soru analizi.",
-        fileUrl: "" // Örnek: "dosyalar/fiilimsiler.pdf" veya Drive linki
+        fileUrl: "" // Örnek: "dosyalar/fiilimsi hazırlık.docx"
     },
     {
         id: "turkce-02",
