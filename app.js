@@ -3,17 +3,17 @@
 const materialsData = [
     {
         id: "turkce-01",
-        title: "8. Sınıf LGS Fiilimsiler (Eylemsiler) Renkli Şema & Çözümlü Test",
+        title: "8. Sınıf LGS Fiilimsiler (Eylemsiler) Hazırlık Çalışması",
         category: "dil-bilgisi",
         categoryName: "Dil Bilgisi",
         grade: "8. Sınıf (LGS)",
-        fileType: "PDF",
-        fileSize: "2.8 MB",
-        icon: "ph-file-pdf",
+        fileType: "Word (.docx)",
+        fileSize: "72 KB",
+        icon: "ph-file-doc",
         color: "text-amber-600 bg-amber-50 dark:bg-amber-950/40",
         downloads: 1240,
-        description: "İsim-fiil, sıfat-fiil ve zarf-fiil ekleri, kalıcı isim tuzakları ve 25 adet MEB tarzı çıkmış soru analizi.",
-        fileUrl: "" // Örnek: "dosyalar/fiilimsi hazırlık.docx"
+        description: "İsim-fiil, sıfat-fiil ve zarf-fiil ekleri, kalıcı isim tuzakları ve 8. sınıf fiilimsi hazırlık etkinlikleri.",
+        fileUrl: "dosyalar/fiilimsi-hazirlik.docx"
     },
     {
         id: "turkce-02",
@@ -141,10 +141,16 @@ function renderMaterials() {
                     <span>${item.fileSize}</span>
                 </div>
 
-                <button onclick="downloadMaterial('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-600 text-amber-700 dark:text-amber-300 hover:text-white text-xs font-bold transition-all shadow-sm">
-                    <i class="ph-bold ph-download-simple"></i>
-                    PDF İndir
-                </button>
+                ${item.fileUrl && item.fileUrl.trim() !== ''
+                    ? `<a href="${encodeURI(item.fileUrl)}" ${item.fileUrl.startsWith('http') ? 'target="_blank" rel="noopener noreferrer"' : 'download'} class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-sm">
+                           <i class="ph-bold ph-download-simple"></i>
+                           İndir
+                       </a>`
+                    : `<button onclick="downloadMaterial('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-600 text-amber-700 dark:text-amber-300 hover:text-white text-xs font-bold transition-all shadow-sm">
+                           <i class="ph-bold ph-download-simple"></i>
+                           İndir
+                       </button>`
+                }
             </div>
         </div>
     `).join('');
