@@ -297,19 +297,19 @@
             </div>
         </section>
 
-        <!-- YOUTUBE VİDEO DERSLER (SINIF FİLTRELİ VİDEO GALERİSİ) -->
+        <!-- YOUTUBE VİDEO DERSLER (TÜM VİDEOLAR DOĞRUDAN SİTEDE) -->
         <section id="video-dersler" class="py-20 bg-white dark:bg-slate-900/50 border-t border-slate-200/80 dark:border-slate-800">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Üst Başlık ve Kanal Butonu -->
-                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+                <!-- Üst Başlık ve Kanal Butonları -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
                     <div>
                         <span class="inline-flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-bold text-xs uppercase tracking-wider">
                             <i class="ph-fill ph-youtube-logo text-base"></i>
-                            YouTube Ders Kanalı
+                            YouTube Ders Kanalı • 14 Video
                         </span>
                         <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-1">Video Dersler & Konu Anlatımları</h2>
                         <p class="text-slate-500 dark:text-slate-400 text-sm mt-1 max-w-2xl">
-                            Sınıf düzeyini seç, konuyu doğrudan bu ekrandan dikkatin dağılmadan izle ve tekrar et.
+                            Derslerimiz oynatma listesindeki tüm Türkçe videoları — YouTube'a gitmeden doğrudan bu ekrandan dikkatiniz dağılmadan izleyin.
                         </p>
                     </div>
 
@@ -325,24 +325,287 @@
                     </div>
                 </div>
 
-                <!-- Sınıf Filtre Butonları -->
-                <div id="videoFilterBtns" class="flex flex-wrap gap-2 mb-10">
-                    <button data-grade="all" class="vid-filter active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm shadow-rose-600/30 transition-all">Tümü (14)</button>
-                    <button data-grade="5" class="vid-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400 transition-all">5. Sınıf</button>
-                    <button data-grade="6" class="vid-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400 transition-all">6. Sınıf</button>
-                    <button data-grade="7" class="vid-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400 transition-all">7. Sınıf</button>
-                    <button data-grade="8" class="vid-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400 transition-all">8. Sınıf / LGS</button>
-                    <button data-grade="sarki" class="vid-filter px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400 transition-all">🎵 Şarkılı Dersler</button>
-                </div>
-
-                <!-- Video Kartları Izgarası -->
+                <!-- 14 Video Kartı (Doğrudan HTML içinde — her cihazda anında görünür ve site içinde açılır) -->
                 <div id="videosGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Dinamik JavaScript ile doldurulacak -->
-                </div>
+                    <!-- 1 -->
+                    <div onclick="openSiteVideo('7DkSMW-FbSA', 'Sıfatlar: Kelimelerin Makyaj Sanatçıları 🎧🎸🎵', 'Hem eğlen hem öğren... Sıfatları müzikle ve eğlenceli örneklerle keşfedin.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/7DkSMW-FbSA/hqdefault.jpg" alt="Sıfatlar: Kelimelerin Makyaj Sanatçıları" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Sıfatlar: Kelimelerin Makyaj Sanatçıları 🎧🎸🎵</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Hem eğlen hem öğren... Sıfatları müzikle ve eğlenceli örneklerle keşfedin.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
 
-                <!-- Sonuç Bulunamadı Durumu -->
-                <div id="noVideoResults" class="hidden text-center py-12 text-slate-500 dark:text-slate-400 text-sm">
-                    Bu sınıf düzeyi için henüz video eklenmedi. Çok yakında yeni dersler yüklenecek!
+                    <!-- 2 -->
+                    <div onclick="openSiteVideo('1ASLY4xZSG8', 'Söz Sanatları — Buraya Bir BAKKT! 🎵🎶', 'Eğlenceli Söz Sanatları BAKKT Şarkımız yayında.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/1ASLY4xZSG8/hqdefault.jpg" alt="Söz Sanatları - Buraya Bir BAKKT" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Söz Sanatları — Buraya Bir BAKKT! 🎵🎶</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Eğlenceli Söz Sanatları "BAKKT" Şarkımız yayında.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 3 -->
+                    <div onclick="openSiteVideo('K2EEjCOitLA', 'Büyük Harflerin Şarkısı 🎵🎶🎵', 'Büyük harfler ve özel isimlerin nasıl yazıldığını dinleyerek, eğlenerek öğrenmek çok kolay.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/K2EEjCOitLA/hqdefault.jpg" alt="Büyük Harflerin Şarkısı" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Büyük Harflerin Şarkısı 🎵🎶🎵</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Büyük harfler ve özel isimlerin nasıl yazıldığını dinleyerek, eğlenerek öğrenmek çok kolay.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 4 -->
+                    <div onclick="openSiteVideo('T4dsCTPl7aM', 'Kelime Görevleri: İyi Sözcüğü Örneği', 'Kelimenin görevlerini iyi kelimesi ile anlayın.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/T4dsCTPl7aM/hqdefault.jpg" alt="Kelime Görevleri: İyi Sözcüğü Örneği" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Kelime Görevleri: İyi Sözcüğü Örneği</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Kelimenin görevlerini "iyi" kelimesi üzerinden örneklerle anlayın.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 5 -->
+                    <div onclick="openSiteVideo('OaQnXnfeQJ8', 'KİTAP OKURSAM NE OLUR?', 'Niçin kitap okumalıyız, bize ne faydası var? Okuyan ve okumayan farkı ne?')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/OaQnXnfeQJ8/hqdefault.jpg" alt="KİTAP OKURSAM NE OLUR?" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">KİTAP OKURSAM NE OLUR?</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Niçin kitap okumalıyız, bize ne faydası var? Okuyan ve okumayan farkı ne?</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 6 -->
+                    <div onclick="openSiteVideo('LQgbciqRWQU', 'İSİM Mİ FİİL Mİ?', 'Bu videoyu izledikten sonra isim ve fiil farkını kolayca anlayacaksın.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/LQgbciqRWQU/hqdefault.jpg" alt="İSİM Mİ FİİL Mİ?" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">İSİM Mİ FİİL Mİ?</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Bu videoyu izledikten sonra isim ve fiil farkını kolayca anlayacaksın.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 7 -->
+                    <div onclick="openSiteVideo('eT8hUimAcJo', 'Özet Nasıl Çıkarılır? (Örnekli)', 'Daha çok ortaokul öğrencileri için hazırladığım örnekli özet çıkarma videosu.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/eT8hUimAcJo/hqdefault.jpg" alt="Özet Nasıl Çıkarılır?" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Özet Nasıl Çıkarılır? (Örnekli)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Ortaokul öğrencileri için adım adım örnekli özet çıkarma rehberi.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 8 -->
+                    <div onclick="openSiteVideo('8kxnXXg7DKQ', 'Ek Fiil (Ek Eylem)', 'Ek Fiil (Ek Eylem) konu anlatımı ve pratik örnekler.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/8kxnXXg7DKQ/hqdefault.jpg" alt="Ek Fiil (Ek Eylem)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Ek Fiil (Ek Eylem)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Ek Fiil (Ek Eylem) görevleri ve anlaşılır konu anlatımı.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 9 -->
+                    <div onclick="openSiteVideo('GFlUEpneImc', '3 Adımda Fiilimsiler...', 'Bu videoda fiilimsileri 3 pratik adımda işliyoruz.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/GFlUEpneImc/hqdefault.jpg" alt="3 Adımda Fiilimsiler" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">3 Adımda Fiilimsiler...</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">İsim-fiil, sıfat-fiil ve zarf-fiilleri 3 pratik adımda öğreniyoruz.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 10 -->
+                    <div onclick="openSiteVideo('37HiGFwOX70', 'Sadece Meraklısına Çok Zor Yazım Yanlışı Soruları...', 'Yazım yanlışı konusunda kendinize güveniyorsanız bu videoya bir göz atın.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/37HiGFwOX70/hqdefault.jpg" alt="Çok Zor Yazım Yanlışı Soruları" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Sadece Meraklısına Çok Zor Yazım Yanlışı Soruları...</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Yazım yanlışı konusunda kendinize güveniyorsanız bu videoya bir göz atın.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 11 -->
+                    <div onclick="openSiteVideo('0Kyd_AvLNx8', 'De/da Eki ve Bağlacının Farkı', 'Bu videoda de/da eki ve bağlacı hakkında bilgiler edineceksiniz.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/0Kyd_AvLNx8/hqdefault.jpg" alt="De/da Eki ve Bağlacının Farkı" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">De/da Eki ve Bağlacının Farkı</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Bu videoda de/da eki ve bağlacı arasındaki farkları örneklerle öğrenin.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 12 -->
+                    <div onclick="openSiteVideo('fygSIEkHCw0', 'Cümle Nedir? Ne Değildir?', 'İlkokul, ortaokul ve lise öğrencileri için Cümle Nedir Ne Değildir ders videosu.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/fygSIEkHCw0/hqdefault.jpg" alt="Cümle Nedir? Ne Değildir?" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Cümle Nedir? Ne Değildir?</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Cümlenin temel yapısını ve ne zaman cümle olduğunu sade örneklerle keşfedin.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 13 -->
+                    <div onclick="openSiteVideo('_Q3ZbMq8Oew', 'Büyük Harflerin Şarkısı (Tanıtım)', 'Büyük Harflerin Şarkısı ders videomuzun tanıtımı.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/_Q3ZbMq8Oew/hqdefault.jpg" alt="Büyük Harflerin Şarkısı Tanıtım" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">Büyük Harflerin Şarkısı (Tanıtım)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Büyük Harflerin Şarkısı ders videomuzun kısa tanıtımı.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
+
+                    <!-- 14 -->
+                    <div onclick="openSiteVideo('qeL9oy8UTu0', '8. Sınıflar İçin 3 Adımda Fiilimsiler (Tanıtım)', 'Fiilimsiler hiç bu kadar kolay olmamıştı! 3 Adımda Fiilimsiler tanıtımı.')" class="cursor-pointer group rounded-3xl bg-slate-50 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 hover:border-rose-500/50 hover:shadow-xl hover:shadow-rose-500/10 transition-all duration-300 overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative aspect-video overflow-hidden bg-slate-900">
+                                <img src="https://img.youtube.com/vi/qeL9oy8UTu0/hqdefault.jpg" alt="3 Adımda Fiilimsiler Tanıtım" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                                <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-rose-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform"><i class="ph-fill ph-play text-2xl ml-0.5"></i></div>
+                                </div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors line-clamp-2">8. Sınıflar İçin 3 Adımda Fiilimsiler (Tanıtım)</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2">Fiilimsiler hiç bu kadar kolay olmamıştı! 3 Adımda Fiilimsiler serisinin tanıtımı.</p>
+                            </div>
+                        </div>
+                        <div class="px-5 pb-5 pt-3 border-t border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1"><i class="ph-bold ph-play-circle text-rose-500 text-base"></i> Sitede İzle</span>
+                            <span class="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">Dersi Aç <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -871,36 +1134,86 @@
     </div>
 
     <!-- YOUTUBE VİDEO İZLEME MODALI (SİNEMA PENCERESİ) -->
-    <div id="videoModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="videoModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden relative">
             <!-- Modal Üst Bar -->
             <div class="flex items-center justify-between gap-4 px-5 py-4 border-b border-slate-200 dark:border-slate-800">
                 <div class="min-w-0">
-                    <span id="videoModalGrade" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 mb-1">8. Sınıf</span>
+                    <span class="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 dark:text-rose-400 uppercase tracking-wider">
+                        <i class="ph-fill ph-youtube-logo"></i> Halit Öğretmenle Türkçe
+                    </span>
                     <h3 id="videoModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate">Video Başlığı</h3>
                 </div>
-                <button id="closeVideoModalBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-600 dark:text-slate-300 hover:text-rose-600 transition-colors shrink-0" title="Kapat (ESC)">
+                <button onclick="closeSiteVideo()" id="closeVideoModalBtn" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-slate-600 dark:text-slate-300 hover:text-rose-600 transition-colors shrink-0" title="Kapat (ESC)">
                     <i class="ph-bold ph-x text-xl"></i>
                 </button>
             </div>
 
             <!-- 16:9 Video Oynatıcı Alanı -->
             <div id="videoModalPlayerWrap" class="aspect-video w-full bg-slate-950 flex items-center justify-center">
-                <!-- Dinamik YouTube iframe veya bilgi ekranı buraya gelir -->
+                <!-- YouTube iframe buraya yerleşir -->
             </div>
 
             <!-- Alt Bilgi ve YouTube'da Aç Butonu -->
             <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-800/60">
                 <p id="videoModalDesc" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-                <a id="videoModalYoutubeBtn" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shrink-0">
+                <a id="videoModalYoutubeBtn" href="https://www.youtube.com/@halitclk" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors shrink-0">
                     <i class="ph-fill ph-youtube-logo text-base"></i>
-                    YouTube'da İzle
+                    YouTube'da Aç
                 </a>
             </div>
         </div>
     </div>
 
+    <!-- Site İçi Sinema Penceresi (Video Modal) Betiği — Bağımsız ve Kesintisiz Çalışır -->
+    <script>
+        window.openSiteVideo = function(videoId, title, desc) {
+            var modal = document.getElementById('videoModal');
+            var titleEl = document.getElementById('videoModalTitle');
+            var descEl = document.getElementById('videoModalDesc');
+            var wrap = document.getElementById('videoModalPlayerWrap');
+            var ytBtn = document.getElementById('videoModalYoutubeBtn');
+            if (!modal || !wrap) return;
+
+            if (titleEl) titleEl.textContent = title || 'Video Ders';
+            if (descEl) descEl.textContent = desc || '';
+            if (ytBtn) ytBtn.href = 'https://www.youtube.com/watch?v=' + videoId;
+
+            wrap.innerHTML = '<iframe class="w-full h-full border-0" ' +
+                'src="https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0" ' +
+                'title="' + (title || 'YouTube Video').replace(/"/g, '&quot;') + '" ' +
+                'referrerpolicy="strict-origin-when-cross-origin" ' +
+                'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" ' +
+                'allowfullscreen></iframe>';
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        };
+
+        window.closeSiteVideo = function() {
+            var modal = document.getElementById('videoModal');
+            var wrap = document.getElementById('videoModalPlayerWrap');
+            if (modal) modal.classList.add('hidden');
+            if (wrap) wrap.innerHTML = ''; // Video ve ses anında durur
+            document.body.style.overflow = '';
+        };
+
+        (function() {
+            var modal = document.getElementById('videoModal');
+            if (modal) {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) window.closeSiteVideo();
+                });
+            }
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+                    window.closeSiteVideo();
+                }
+            });
+        })();
+    </script>
+
     <!-- JavaScript Dosyası -->
-    <script src="app.js"></script>
+    <script src="app.js?v=4"></script>
 </body>
 </html>
