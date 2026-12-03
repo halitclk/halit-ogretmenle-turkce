@@ -86,15 +86,15 @@
                 </nav>
 
                 <!-- Sağ Butonlar -->
-                <div class="flex items-center gap-3">
-                    <button id="themeToggle" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="Temayı Değiştir">
+                <div class="flex items-center gap-2">
+                    <button id="themeToggle" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors" title="Temayı Değiştir">
                         <i id="themeIcon" class="ph-bold ph-moon text-lg"></i>
                     </button>
-                    <a href="#iletisim" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm transition-colors shadow-sm shadow-amber-500/30">
-                        <i class="ph-bold ph-calendar-check"></i>
-                        Veli Randevusu Al
+                    <a href="tahtaya-at.html" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-amber-600 hover:bg-amber-600 dark:hover:bg-amber-700 text-white font-bold text-xs transition-colors shadow-sm whitespace-nowrap">
+                        <i class="ph-bold ph-device-mobile-speaker text-sm"></i>
+                        Tahtaya At
                     </a>
-                    <button id="mobileMenuBtn" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
                         <i class="ph-bold ph-list text-xl"></i>
                     </button>
                 </div>
@@ -103,6 +103,7 @@
 
         <!-- Mobil Menü -->
         <div id="mobileMenu" class="hidden lg:hidden px-4 pt-2 pb-4 space-y-2 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <a href="tahtaya-at.html" class="block px-3 py-2.5 rounded-xl text-sm font-extrabold bg-amber-600 text-white text-center mb-2">📲 Tahtaya At (Akıllı Tahta Aktarım)</a>
             <a href="#felsefe" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Eğitim Yaklaşımım</a>
             <a href="#materyaller" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Türkçe & LGS Materyalleri</a>
             <a href="#video-dersler" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Video Dersler</a>
@@ -738,6 +739,46 @@
                                 </a>
                             </div>
                             <iframe src="okuma-yolculugum.html" title="Okuma Yolculuğum Uygulaması" class="w-full h-[650px] border-0" loading="lazy"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAHTAYA AT (TELEFONDAN AKILLI TAHTAYA HIZLI AKTARIM) -->
+        <section id="tahtaya-at" class="py-16 bg-gradient-to-br from-amber-50/80 via-white to-orange-50/60 dark:from-slate-900 dark:via-slate-800/70 dark:to-slate-900 border-b border-amber-200/60 dark:border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-10 border-2 border-amber-300/70 dark:border-amber-700/50 shadow-xl">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-8">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-xs font-extrabold uppercase tracking-wider mb-3">
+                                <i class="ph-bold ph-device-mobile-speaker text-base"></i>
+                                Akıllı Tahta Aracı • Kayıt Gerektirmez
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                                Telefonundaki fotoğrafı saniyeler içinde tahtaya at
+                            </h2>
+                            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mt-3 leading-relaxed">
+                                WhatsApp'a atıp yüklenmesini beklemek, tahtada WhatsApp Web açıp indirmek yok. Tahtada QR kodu okut, dosyayı seç; <strong>fotoğraf, video, PDF ya da metin</strong> tahtada hemen açılsın!
+                            </p>
+
+                            <!-- Hızlı Özellik Etiketleri -->
+                            <div class="mt-5 flex flex-wrap gap-2 text-xs font-bold text-slate-700 dark:text-slate-200">
+                                <span class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-slate-900 border border-amber-200/80 dark:border-slate-700 flex items-center gap-1.5"><i class="ph-bold ph-qr-code text-amber-600"></i> Tek QR Kodla Bağlan</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-slate-900 border border-amber-200/80 dark:border-slate-700 flex items-center gap-1.5"><i class="ph-bold ph-pen-nib text-amber-600"></i> Fotoğraf Üzerine Kalemle Çöz</span>
+                                <span class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-slate-900 border border-amber-200/80 dark:border-slate-700 flex items-center gap-1.5"><i class="ph-bold ph-file-pdf text-amber-600"></i> Fotoğraf, PDF, Video & Metin</span>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col gap-3">
+                            <a href="tahtaya-at.html" class="w-full py-4 px-6 rounded-2xl bg-slate-900 dark:bg-amber-600 hover:bg-amber-600 dark:hover:bg-amber-700 text-white font-extrabold text-sm sm:text-base text-center transition-all shadow-lg flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-monitor-play text-xl"></i>
+                                Tahta Ekranını Aç (QR Al)
+                            </a>
+                            <a href="tahtaya-at.html?mod=telefon" class="w-full py-3.5 px-6 rounded-2xl bg-amber-50 dark:bg-slate-900 hover:bg-amber-100 dark:hover:bg-slate-700 border border-amber-300/70 dark:border-slate-700 text-amber-900 dark:text-amber-300 font-bold text-xs sm:text-sm text-center transition-all flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-paper-plane-tilt text-base"></i>
+                                Telefondan Dosya Gönder
+                            </a>
                         </div>
                     </div>
                 </div>

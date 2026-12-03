@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tahtaya At | Halit Öğretmenle Türkçe</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- QRCode.js (Tarayıcı içi QR Kod üretici) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- PeerJS (Büyük video ve büyük PDF'ler için doğrudan P2P aktarım) -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- Firebase Cloud Firestore (Fotoğraf, küçük PDF ve metinler için MEB/Fatih uyumlu HTTPS aktarım) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Nunito"', 'sans-serif'],
+                    },
+                    colors: {
+                        paper: '#FBFAF7',
+                        ink: '#1A1815',
+                        gold: {
+                            DEFAULT: '#9A6F0F',
+                            bright: '#C9962B',
+                            soft: '#FFF3D6',
+                            line: '#E4DED2',
+                            cream: '#F6ECD4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #FBFAF7; color: #1A1815; font-family: 'Nunito', sans-serif; }
+        #qrcode img, #qrcode canvas { margin: 0 auto; border-radius: 12px; }
+        .draw-canvas { touch-action: none; }
+        .pulse-dot { animation: pulseDot 1.6s ease-in-out infinite; }
+        @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.45;transform:scale(.85)} }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ÜST BAR -->
+    <header class="sticky top-0 z-40 bg-[#FBFAF7]/95 backdrop-blur-md border-b border-[#E4DED2]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E4DED2] hover:border-[#9A6F0F] text-xs font-bold text-[#1A1815] transition-colors shrink-0">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span class="hidden sm:inline">Ana Sayfa</span>
+                </a>
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#1A1815] text-[#FBFAF7] flex items-center justify-center text-lg shrink-0">
+                        <i class="ph-bold ph-device-mobile-speaker"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-black text-sm sm:text-base leading-tight truncate">Tahtaya At</h1>
+                        <span class="block text-[11px] text-[#6F6862] font-semibold truncate">Halit Öğretmenle Türkçe</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mod Değiştirici (Tahta / Telefon) -->
+            <div class="flex items-center bg-[#F6ECD4] p-1 rounded-xl border border-[#EADBB5] shrink-0">
+                <button id="tabBoard" onclick="switchMode('board')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-[#1A1815] text-[#FBFAF7] shadow-sm flex items-center gap-1.5">
+                    <i class="ph-bold ph-monitor"></i>
+                    <span>Tahta Ekranı</span>
+                </button>
+                <button id="tabPhone" onclick="switchMode('phone')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all text-[#6F6862] hover:text-[#1A1815] flex items-center gap-1.5">
+                    <i class="ph-bold ph-paper-plane-tilt"></i>
+                    <span>Telefondan Gönder</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- YEREL DOSYA (file://) UYARISI -->
+    <div id="localFileNotice" class="hidden max-w-6xl mx-auto w-full px-4 sm:px-6 mt-4">
+        <div class="p-3.5 rounded-2xl bg-[#FFF3D6] border border-[#E0C989] text-[#7A5608] text-xs font-semibold flex items-start gap-2.5">
+            <i class="ph-bold ph-info text-lg shrink-0 mt-0.5"></i>
+            <div>
+                Şu an sayfayı bilgisayarınızdaki yerel dosyadan açtınız. Telefonla QR okutmak için bu sayfayı <strong>canlı GitHub sitenizden</strong> açın. Şu an denemek isterseniz aynı tarayıcıda yeni bir sekme açıp "Telefondan Gönder" kısmına 6 haneli kodu yazarak anında test edebilirsiniz!
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 flex-1">
+
+        <!-- ======================================================= -->
+        <!-- 1. BÖLÜM: AKILLI TAHTA / ALICI EKRANI                   -->
+        <!-- ======================================================= -->
+        <section id="boardView" class="space-y-6">
+            <!-- Üst Bilgi & QR Bağlantı Kartı -->
+            <div id="boardSetupCard" class="bg-white rounded-3xl border border-[#E4DED2] p-6 sm:p-8 shadow-sm">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <!-- Sol Açıklama -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF3D6] border border-[#E0C989] text-[#9A6F0F] text-xs font-extrabold">
+                            <span id="boardStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+                            <span id="boardStatusText">Tahta bağlantısı hazır • Dosya bekleniyor</span>
+                        </div>
+
+                        <h2 class="text-2xl sm:text-3xl font-black text-[#1A1815] leading-tight">
+                            Telefonundaki fotoğrafı, PDF'i veya videoyu saniyeler içinde tahtaya at
+                        </h2>
+                        <p class="text-sm text-[#6F6862] leading-relaxed">
+                            WhatsApp Web açmak, giriş yapmak veya USB kablo aramak yok. Telefon kamerasıyla yandaki <strong>QR kodu okut</strong>, dosyayı seç; anında tahtada tam ekran açılsın.
+                        </p>
+
+                        <!-- 3 Adım -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <div class="p-3.5 rounded-2xl bg-[#FBFAF7] border border-[#E4DED2]">
+                                <div class="text-xs font-black text-[#9A6F0F] mb-1">1. Adım</div>
+                                <div class="text-xs font-bold text-[#1A1815]">Telefon kamerasıyla QR kodu okut</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#FBFAF7] border border-[#E4DED2]">
+                                <div class="text-xs font-black text-[#9A6F0F] mb-1">2. Adım</div>
+                                <div class="text-xs font-bold text-[#1A1815]">Fotoğraf, PDF, video veya metin seç</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-[#FBFAF7] border border-[#E4DED2]">
+                                <div class="text-xs font-black text-[#9A6F0F] mb-1">3. Adım</div>
+                                <div class="text-xs font-bold text-[#1A1815]">Tahtada aç, büyüt ve üzerine çiz!</div>
+                            </div>
+                        </div>
+
+                        <!-- Oda Kodu ve Yenileme -->
+                        <div class="pt-2 flex flex-wrap items-center gap-3">
+                            <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-[#F6ECD4] border border-[#EADBB5]">
+                                <span class="text-xs font-bold text-[#6F6862]">Tahta Kodu:</span>
+                                <span id="boardRoomCode" class="text-xl font-black tracking-widest text-[#1A1815] font-mono">------</span>
+                            </div>
+                            <button onclick="regenerateRoom()" class="px-3.5 py-2.5 rounded-2xl bg-white border border-[#E4DED2] hover:border-[#9A6F0F] text-xs font-bold text-[#1A1815] flex items-center gap-1.5 transition-colors">
+                                <i class="ph-bold ph-arrows-clockwise"></i> Yeni Kod
+                            </button>
+                            <button onclick="clearBoardRoom()" class="px-3.5 py-2.5 rounded-2xl bg-white border border-rose-200 hover:bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-1.5 transition-colors">
+                                <i class="ph-bold ph-trash"></i> Odayı Temizle
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sağ QR Kod Kutusu -->
+                    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+                        <div class="p-5 rounded-3xl bg-[#FFFDF7] border-2 border-[#E0C989] shadow-md text-center w-full max-w-[270px]">
+                            <div id="qrcode" class="bg-white p-3 rounded-2xl border border-[#E4DED2] inline-block"></div>
+                            <p class="text-xs font-extrabold text-[#1A1815] mt-3">Telefon Kamerasıyla Okutun</p>
+                            <p class="text-[11px] text-[#6F6862] mt-0.5">Doğrudan gönderme ekranı açılır</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GELEN DOSYALARI GÖRÜNTÜLEME VE ÇİZİM SAHNESİ -->
+            <div id="boardStage" class="hidden bg-white rounded-3xl border border-[#E4DED2] shadow-lg overflow-hidden">
+                <!-- Sahne Üst Araç Çubuğu -->
+                <div class="px-4 sm:px-6 py-3 bg-[#1A1815] text-[#FBFAF7] flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span id="stageItemTypeBadge" class="px-2.5 py-1 rounded-lg bg-[#C9962B] text-[#1A1815] text-[11px] font-black uppercase">FOTOĞRAF</span>
+                        <h3 id="stageItemTitle" class="text-sm font-extrabold truncate">Gelen Dosya</h3>
+                    </div>
+
+                    <!-- Fotoğraf & Çizim Araçları -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <!-- Fotoğraf kontrolleri -->
+                        <div id="imageTools" class="flex items-center gap-1.5">
+                            <button onclick="zoomImage(-0.2)" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" title="Uzaklaştır"><i class="ph-bold ph-magnifying-glass-minus"></i></button>
+                            <button onclick="zoomImage(0.2)" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" title="Yakınlaştır"><i class="ph-bold ph-magnifying-glass-plus"></i></button>
+                            <button onclick="rotateImage()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" title="90° Döndür"><i class="ph-bold ph-arrow-clockwise"></i></button>
+                            <span class="w-px h-5 bg-white/20 mx-1"></span>
+                            <!-- Kalemle İşaretleme -->
+                            <button id="drawToggleBtn" onclick="toggleDrawMode()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1" title="Üzerine Çiz">
+                                <i class="ph-bold ph-pen-nib"></i> <span>Kalem</span>
+                            </button>
+                            <button onclick="setPenColor('#EF4444')" class="w-5 h-5 rounded-full bg-red-500 border-2 border-white/60" title="Kırmızı Kalem"></button>
+                            <button onclick="setPenColor('#3B82F6')" class="w-5 h-5 rounded-full bg-blue-500 border-2 border-white/60" title="Mavi Kalem"></button>
+                            <button onclick="setPenColor('#FACC15')" class="w-5 h-5 rounded-full bg-yellow-400 border-2 border-white/60" title="Sarı Vurgu"></button>
+                            <button onclick="clearDrawings()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" title="Çizimleri Sil"><i class="ph-bold ph-eraser"></i></button>
+                        </div>
+
+                        <a id="stageDownloadBtn" href="#" download class="px-3 py-1.5 rounded-lg bg-[#C9962B] hover:bg-[#b58420] text-[#1A1815] text-xs font-extrabold flex items-center gap-1">
+                            <i class="ph-bold ph-download-simple"></i> İndir
+                        </a>
+                        <button onclick="toggleStageFullscreen()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold" title="Tam Ekran">
+                            <i class="ph-bold ph-arrows-out"></i>
+                        </button>
+                        <button onclick="toggleQrPanel()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1" title="QR Kodu Göster/Gizle">
+                            <i class="ph-bold ph-qr-code"></i> QR
+                        </button>
+                    </div>
+                </div>
+
+                <!-- İçerik Gösterim Alanı -->
+                <div id="stageContent" class="relative bg-[#111315] min-h-[520px] max-h-[78vh] flex items-center justify-center overflow-auto p-4">
+                    <!-- Dinamik içerik buraya yüklenir -->
+                </div>
+
+                <!-- Alt Galeri Şeridi (Birden fazla gönderilen dosya arasında geçiş) -->
+                <div id="stageThumbsWrap" class="px-4 py-3 bg-[#FBFAF7] border-t border-[#E4DED2] flex items-center gap-2.5 overflow-x-auto">
+                    <!-- Küçük önizleme butonları -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- 2. BÖLÜM: TELEFONDAN GÖNDERME EKRANI                    -->
+        <!-- ======================================================= -->
+        <section id="phoneView" class="hidden max-w-lg mx-auto">
+            <div class="bg-white rounded-3xl border border-[#E4DED2] p-6 sm:p-8 shadow-sm space-y-6">
+                <div class="text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-[#FFF3D6] border border-[#E0C989] text-[#9A6F0F] flex items-center justify-center text-3xl mx-auto mb-3">
+                        <i class="ph-bold ph-paper-plane-tilt"></i>
+                    </div>
+                    <h2 class="text-2xl font-black text-[#1A1815]">Tahtaya Dosya Gönder</h2>
+                    <p class="text-xs text-[#6F6862] mt-1">Tahtadaki 6 haneli kodu girin, fotoğraf, PDF, video veya metin seçip anında yansıtın.</p>
+                </div>
+
+                <!-- Oda Kodu Girişi -->
+                <div>
+                    <label class="block text-xs font-extrabold text-[#6F6862] mb-1.5">Tahtadaki 6 Haneli Kod</label>
+                    <div class="flex gap-2">
+                        <input id="phoneRoomInput" type="text" inputmode="numeric" maxlength="6" placeholder="Örn: 482915"
+                               class="flex-1 text-center text-xl font-black tracking-[0.25em] font-mono px-4 py-3 rounded-2xl bg-[#FBFAF7] border-2 border-[#E4DED2] focus:border-[#C9962B] focus:outline-none">
+                        <button onclick="connectPhonePeer()" id="phoneConnectBtn" class="px-4 py-3 rounded-2xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white text-xs font-extrabold transition-colors shrink-0">
+                            Bağlan
+                        </button>
+                    </div>
+                    <div id="phoneConnStatus" class="text-[11px] font-bold text-[#6F6862] mt-1.5 min-h-[18px]"></div>
+                </div>
+
+                <!-- 1. Seçenek: Fotoğraf / PDF / Video Seç -->
+                <div class="space-y-3">
+                    <label class="block text-xs font-extrabold text-[#6F6862]">Fotoğraf, PDF veya Video Seç</label>
+                    <label for="filePicker" class="block cursor-pointer p-6 rounded-2xl border-2 border-dashed border-[#E0C989] bg-[#FFFDF7] hover:bg-[#FFF3D6]/60 text-center transition-colors">
+                        <i class="ph-bold ph-upload-simple text-3xl text-[#9A6F0F]"></i>
+                        <div class="text-sm font-extrabold text-[#1A1815] mt-2">Dosya Seç veya Fotoğraf Çek</div>
+                        <div class="text-[11px] text-[#6F6862] mt-1">JPG, PNG, PDF, MP4, MOV • Anında tahtaya gönderilir</div>
+                        <input id="filePicker" type="file" accept="image/*,application/pdf,video/*" class="hidden" onchange="handlePhoneFileSelect(event)">
+                    </label>
+
+                    <!-- Hızlı Kamera Butonu (Mobilde doğrudan kamerayı açar) -->
+                    <label for="cameraPicker" class="flex items-center justify-center gap-2 cursor-pointer w-full py-3 rounded-2xl bg-[#C9962B] hover:bg-[#9A6F0F] text-white font-extrabold text-sm transition-colors shadow-sm">
+                        <i class="ph-bold ph-camera text-lg"></i>
+                        <span>Kamerayla Fotoğraf Çek ve Tahtaya At</span>
+                        <input id="cameraPicker" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhoneFileSelect(event)">
+                    </label>
+                </div>
+
+                <!-- Yükleme / İlerleme Durumu -->
+                <div id="phoneProgressBox" class="hidden p-4 rounded-2xl bg-[#F6ECD4] border border-[#EADBB5] text-xs font-bold text-[#1A1815] flex items-center gap-3">
+                    <i class="ph-bold ph-spinner animate-spin text-xl text-[#9A6F0F]"></i>
+                    <span id="phoneProgressText">Gönderiliyor...</span>
+                </div>
+
+                <!-- Ayırıcı -->
+                <div class="flex items-center gap-3 text-[11px] font-bold text-[#6F6862]">
+                    <span class="flex-1 h-px bg-[#E4DED2]"></span>
+                    <span>VEYA METİN / LİNK GÖNDER</span>
+                    <span class="flex-1 h-px bg-[#E4DED2]"></span>
+                </div>
+
+                <!-- 2. Seçenek: Metin veya Web Linki Gönder -->
+                <div class="space-y-2.5">
+                    <textarea id="phoneTextInput" rows="3" placeholder="Tahtada büyük puntolarla göstermek istediğiniz bir metin, soru veya bağlantı yazın..."
+                              class="w-full p-3.5 rounded-2xl bg-[#FBFAF7] border border-[#E4DED2] focus:border-[#C9962B] focus:outline-none text-sm"></textarea>
+                    <button onclick="sendTextToBoard()" class="w-full py-3 rounded-2xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white font-extrabold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-text-aa text-base"></i>
+                        Metni Tahtaya Yansıt
+                    </button>
+                </div>
+
+                <!-- Gönderim Bildirimi -->
+                <div id="phoneToast" class="hidden p-3.5 rounded-2xl text-xs font-extrabold text-center"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="border-t border-[#E4DED2] py-5 text-center text-xs text-[#6F6862] bg-white/60">
+        Halit Öğretmenle Türkçe • Tahtaya At — Hızlı ve Kayıtsız Akıllı Tahta Aktarım Aracı
+    </footer>
+
+    <script>
+    (function() {
+        // ============================================================
+        // 1. FIREBASE BAŞLATMA (MEB/Fatih uyumlu HTTPS bulut aktarımı)
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAW2WeIQKF9OH8LZCWY9yLvwnBpXzhcehI",
+            authDomain: "okuma-yolculugum.firebaseapp.com",
+            projectId: "okuma-yolculugum",
+            storageBucket: "okuma-yolculugum.firebasestorage.app",
+            messagingSenderId: "1029589352584",
+            appId: "1:1029589352584:web:b135f74a5547d5e26a5f3d"
+        };
+
+        let db = null;
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+            }
+        } catch (e) {
+            console.warn("Firebase başlatılamadı:", e);
+        }
+
+        // Yerel dosya uyarısı kontrolü
+        if (window.location.protocol === 'file:') {
+            document.getElementById('localFileNotice').classList.remove('hidden');
+        }
+
+        // ============================================================
+        // 2. DURUM DEĞİŞKENLERİ
+        // ============================================================
+        let currentMode = 'board';
+        let roomCode = '';
+        let unsubscribeFirestore = null;
+        let boardPeer = null;
+        let phonePeer = null;
+        let phoneConn = null;
+
+        let receivedItems = []; // { id, type: 'image'|'pdf'|'video'|'text', name, dataUrl, text, time }
+        let activeIndex = -1;
+
+        // Fotoğraf görüntüleme ve çizim durumu
+        let imgScale = 1;
+        let imgRotation = 0;
+        let isDrawMode = false;
+        let isDrawing = false;
+        let penColor = '#EF4444';
+
+        // ============================================================
+        // 3. MOD GEÇİŞİ (TAHTA / TELEFON)
+        // ============================================================
+        window.switchMode = function(mode) {
+            currentMode = mode;
+            const boardView = document.getElementById('boardView');
+            const phoneView = document.getElementById('phoneView');
+            const tabBoard = document.getElementById('tabBoard');
+            const tabPhone = document.getElementById('tabPhone');
+
+            if (mode === 'board') {
+                boardView.classList.remove('hidden');
+                phoneView.classList.add('hidden');
+                tabBoard.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-[#1A1815] text-[#FBFAF7] shadow-sm flex items-center gap-1.5";
+                tabPhone.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all text-[#6F6862] hover:text-[#1A1815] flex items-center gap-1.5";
+                if (!roomCode) initBoardRoom();
+            } else {
+                boardView.classList.add('hidden');
+                phoneView.classList.remove('hidden');
+                tabPhone.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all bg-[#1A1815] text-[#FBFAF7] shadow-sm flex items-center gap-1.5";
+                tabBoard.className = "px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all text-[#6F6862] hover:text-[#1A1815] flex items-center gap-1.5";
+            }
+        };
+
+        // ============================================================
+        // 4. TAHTA ODASI KURULUMU + QR KOD + FİRESTORE + PEERJS
+        // ============================================================
+        function generate6DigitCode() {
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        function initBoardRoom(customCode) {
+            roomCode = customCode || sessionStorage.getItem('tahta_room_code') || generate6DigitCode();
+            sessionStorage.setItem('tahta_room_code', roomCode);
+
+            document.getElementById('boardRoomCode').textContent = roomCode.slice(0,3) + ' ' + roomCode.slice(3);
+
+            // QR Kod URL oluştur
+            const baseUrl = window.location.href.split('?')[0].split('#')[0];
+            const qrTargetUrl = baseUrl + '?kod=' + roomCode;
+
+            const qrEl = document.getElementById('qrcode');
+            qrEl.innerHTML = '';
+            try {
+                new QRCode(qrEl, {
+                    text: qrTargetUrl,
+                    width: 196,
+                    height: 196,
+                    colorDark: "#1A1815",
+                    colorLight: "#FFFFFF",
+                    correctLevel: QRCode.CorrectLevel.M
+                });
+            } catch (e) {
+                qrEl.innerHTML = '<p class="text-xs text-rose-600 p-4">QR kod üretilemedi</p>';
+            }
+
+            listenBoardFirestore(roomCode);
+            initBoardPeer(roomCode);
+        }
+
+        window.regenerateRoom = function() {
+            receivedItems = [];
+            activeIndex = -1;
+            document.getElementById('boardStage').classList.add('hidden');
+            document.getElementById('boardSetupCard').classList.remove('hidden');
+            const newCode = generate6DigitCode();
+            initBoardRoom(newCode);
+        };
+
+        window.clearBoardRoom = async function() {
+            receivedItems = [];
+            activeIndex = -1;
+            document.getElementById('boardStage').classList.add('hidden');
+            document.getElementById('boardSetupCard').classList.remove('hidden');
+            if (db && roomCode) {
+                try {
+                    const snap = await db.collection('tahta_odalari').doc(roomCode).collection('items').get();
+                    const batch = db.batch();
+                    snap.forEach(doc => batch.delete(doc.ref));
+                    await batch.commit();
+                } catch (e) {}
+            }
+            setBoardStatus('Oda temizlendi • Yeni dosya bekleniyor', true);
+        };
+
+        function setBoardStatus(text, ok) {
+            const el = document.getElementById('boardStatusText');
+            const dot = document.getElementById('boardStatusDot');
+            if (el) el.textContent = text;
+            if (dot) dot.className = 'w-2 h-2 rounded-full pulse-dot ' + (ok ? 'bg-emerald-500' : 'bg-amber-500');
+        }
+
+        // Firestore Dinleyici (Fotoğraf, Küçük PDF, Metin — Her ağda %100 çalışır)
+        function listenBoardFirestore(code) {
+            if (unsubscribeFirestore) { unsubscribeFirestore(); unsubscribeFirestore = null; }
+            if (!db) return;
+
+            try {
+                unsubscribeFirestore = db.collection('tahta_odalari').doc(code).collection('items')
+                    .orderBy('createdAt', 'asc')
+                    .onSnapshot(snap => {
+                        let added = false;
+                        snap.docChanges().forEach(change => {
+                            if (change.type === 'added') {
+                                const d = change.doc.data();
+                                if (!receivedItems.some(x => x.id === change.doc.id)) {
+                                    receivedItems.push({
+                                        id: change.doc.id,
+                                        type: d.type,
+                                        name: d.name || 'Dosya',
+                                        dataUrl: d.dataUrl || '',
+                                        text: d.text || '',
+                                        time: d.createdAt || Date.now()
+                                    });
+                                    added = true;
+                                }
+                            }
+                        });
+                        if (added) {
+                            showItemOnStage(receivedItems.length - 1);
+                            setBoardStatus(receivedItems.length + ' dosya alındı • Hazır', true);
+                        }
+                    }, err => {
+                        console.warn('Firestore dinleme hatası:', err);
+                    });
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+
+        // PeerJS Alıcı (Büyük Video & Büyük PDF için P2P)
+        function initBoardPeer(code) {
+            if (boardPeer) { try { boardPeer.destroy(); } catch (e) {} boardPeer = null; }
+            if (typeof Peer === 'undefined') return;
+
+            try {
+                boardPeer = new Peer('halit-tahta-' + code);
+                boardPeer.on('connection', conn => {
+                    setBoardStatus('Telefon doğrudan bağlandı!', true);
+                    conn.on('data', data => {
+                        if (!data || !data.type) return;
+                        let url = '';
+                        if (data.buffer) {
+                            const blob = new Blob([data.buffer], { type: data.mime || 'application/octet-stream' });
+                            url = URL.createObjectURL(blob);
+                        } else if (data.dataUrl) {
+                            url = data.dataUrl;
+                        }
+                        const id = 'p2p-' + Date.now();
+                        receivedItems.push({
+                            id,
+                            type: data.type,
+                            name: data.name || 'Dosya',
+                            dataUrl: url,
+                            text: data.text || '',
+                            time: Date.now()
+                        });
+                        showItemOnStage(receivedItems.length - 1);
+                        setBoardStatus(receivedItems.length + ' dosya alındı (Doğrudan bağlantı)', true);
+                        conn.send({ ack: true });
+                    });
+                });
+            } catch (e) {
+                console.warn('PeerJS başlatılamadı:', e);
+            }
+        }
+
+        // ============================================================
+        // 5. TAHTA SAHNESİ: GÖSTERİM + ZOOM + DÖNDÜRME + ÇİZİM
+        // ============================================================
+        window.showItemOnStage = function(idx) {
+            if (idx < 0 || idx >= receivedItems.length) return;
+            activeIndex = idx;
+            const item = receivedItems[idx];
+
+            document.getElementById('boardStage').classList.remove('hidden');
+            const badge = document.getElementById('stageItemTypeBadge');
+            const title = document.getElementById('stageItemTitle');
+            const content = document.getElementById('stageContent');
+            const imgTools = document.getElementById('imageTools');
+            const dlBtn = document.getElementById('stageDownloadBtn');
+
+            imgScale = 1;
+            imgRotation = 0;
+            isDrawMode = false;
+            updateDrawBtnUI();
+
+            title.textContent = item.name;
+
+            if (item.type === 'image') {
+                badge.textContent = 'FOTOĞRAF';
+                imgTools.classList.remove('hidden');
+                dlBtn.classList.remove('hidden');
+                dlBtn.href = item.dataUrl;
+                dlBtn.download = item.name || 'tahta-fotograf.jpg';
+
+                content.innerHTML = `
+                    <div id="imgWrapper" class="relative inline-block transition-transform duration-200 origin-center">
+                        <img id="stageImage" src="${item.dataUrl}" alt="${escapeHtml(item.name)}" class="max-h-[72vh] max-w-full rounded-xl shadow-2xl select-none block">
+                        <canvas id="drawCanvas" class="draw-canvas absolute inset-0 w-full h-full pointer-events-none"></canvas>
+                    </div>
+                `;
+                const imgEl = document.getElementById('stageImage');
+                imgEl.onload = setupDrawCanvas;
+            } else if (item.type === 'pdf') {
+                badge.textContent = 'PDF BELGE';
+                imgTools.classList.add('hidden');
+                dlBtn.classList.remove('hidden');
+                dlBtn.href = item.dataUrl;
+                dlBtn.download = item.name || 'belge.pdf';
+
+                content.innerHTML = `
+                    <iframe src="${item.dataUrl}" class="w-full h-[72vh] rounded-xl bg-white border-0" title="PDF Görüntüleyici"></iframe>
+                `;
+            } else if (item.type === 'video') {
+                badge.textContent = 'VİDEO';
+                imgTools.classList.add('hidden');
+                dlBtn.classList.remove('hidden');
+                dlBtn.href = item.dataUrl;
+                dlBtn.download = item.name || 'video.mp4';
+
+                content.innerHTML = `
+                    <video src="${item.dataUrl}" controls autoplay class="max-h-[72vh] max-w-full rounded-xl shadow-2xl bg-black"></video>
+                `;
+            } else if (item.type === 'text') {
+                badge.textContent = 'METİN / LİNK';
+                imgTools.classList.add('hidden');
+                dlBtn.classList.add('hidden');
+
+                const isUrl = /^https?:\/\/\S+$/i.test((item.text || '').trim());
+                content.innerHTML = `
+                    <div class="max-w-3xl w-full bg-[#FBFAF7] text-[#1A1815] rounded-3xl p-8 sm:p-12 shadow-xl border-2 border-[#E0C989] text-center">
+                        <p class="text-xl sm:text-3xl font-extrabold leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(item.text)}</p>
+                        ${isUrl ? `<a href="${escapeHtml(item.text.trim())}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-6 px-6 py-3 rounded-2xl bg-[#C9962B] hover:bg-[#9A6F0F] text-white font-extrabold text-sm">Bağlantıyı Yeni Sekmede Aç <i class="ph-bold ph-arrow-square-out"></i></a>` : ''}
+                    </div>
+                `;
+            }
+
+            renderStageThumbs();
+            document.getElementById('boardStage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+
+        function renderStageThumbs() {
+            const wrap = document.getElementById('stageThumbsWrap');
+            wrap.innerHTML = receivedItems.map((it, i) => {
+                const activeCls = i === activeIndex ? 'border-[#C9962B] bg-[#FFF3D6] text-[#1A1815]' : 'border-[#E4DED2] bg-white text-[#6F6862] hover:border-[#9A6F0F]';
+                const icon = it.type === 'image' ? 'ph-image' : it.type === 'pdf' ? 'ph-file-pdf' : it.type === 'video' ? 'ph-film-strip' : 'ph-text-aa';
+                return `
+                    <button onclick="showItemOnStage(${i})" class="px-3 py-2 rounded-xl border-2 ${activeCls} text-xs font-extrabold flex items-center gap-1.5 shrink-0 transition-all">
+                        <i class="ph-bold ${icon} text-base text-[#9A6F0F]"></i>
+                        <span class="max-w-[140px] truncate">${escapeHtml(it.name)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.toggleQrPanel = function() {
+            document.getElementById('boardSetupCard').classList.toggle('hidden');
+        };
+
+        window.toggleStageFullscreen = function() {
+            const stage = document.getElementById('boardStage');
+            if (!document.fullscreenElement) {
+                stage.requestFullscreen && stage.requestFullscreen();
+            } else {
+                document.exitFullscreen && document.exitFullscreen();
+            }
+        };
+
+        window.zoomImage = function(delta) {
+            imgScale = Math.max(0.5, Math.min(3, imgScale + delta));
+            applyImgTransform();
+        };
+
+        window.rotateImage = function() {
+            imgRotation = (imgRotation + 90) % 360;
+            applyImgTransform();
+        };
+
+        function applyImgTransform() {
+            const w = document.getElementById('imgWrapper');
+            if (w) w.style.transform = `scale(${imgScale}) rotate(${imgRotation}deg)`;
+        }
+
+        // Çizim (Akıllı Tahta Kalemi)
+        function setupDrawCanvas() {
+            const img = document.getElementById('stageImage');
+            const canvas = document.getElementById('drawCanvas');
+            if (!img || !canvas) return;
+            canvas.width = img.clientWidth;
+            canvas.height = img.clientHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            function getPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) * (canvas.width / rect.width),
+                    y: (clientY - rect.top) * (canvas.height / rect.height)
+                };
+            }
+
+            canvas.onpointerdown = e => {
+                if (!isDrawMode) return;
+                isDrawing = true;
+                const p = getPos(e);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.strokeStyle = penColor;
+                ctx.lineWidth = penColor === '#FACC15' ? 14 : 4;
+                ctx.globalAlpha = penColor === '#FACC15' ? 0.45 : 1;
+            };
+            canvas.onpointermove = e => {
+                if (!isDrawing || !isDrawMode) return;
+                const p = getPos(e);
+                ctx.lineTo(p.x, p.y);
+                ctx.stroke();
+            };
+            canvas.onpointerup = canvas.onpointercancel = () => { isDrawing = false; };
+        }
+
+        window.toggleDrawMode = function() {
+            isDrawMode = !isDrawMode;
+            const canvas = document.getElementById('drawCanvas');
+            if (canvas) {
+                canvas.style.pointerEvents = isDrawMode ? 'auto' : 'none';
+                canvas.style.cursor = isDrawMode ? 'crosshair' : 'default';
+            }
+            updateDrawBtnUI();
+        };
+
+        function updateDrawBtnUI() {
+            const btn = document.getElementById('drawToggleBtn');
+            if (!btn) return;
+            if (isDrawMode) {
+                btn.className = "px-2.5 py-1.5 rounded-lg bg-emerald-500 text-white text-xs font-extrabold flex items-center gap-1";
+            } else {
+                btn.className = "px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1";
+            }
+        }
+
+        window.setPenColor = function(color) {
+            penColor = color;
+            if (!isDrawMode) window.toggleDrawMode();
+        };
+
+        window.clearDrawings = function() {
+            const canvas = document.getElementById('drawCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        };
+
+        // ============================================================
+        // 6. TELEFONDAN GÖNDERME İŞLEMLERİ
+        // ============================================================
+        function getCleanPhoneCode() {
+            return (document.getElementById('phoneRoomInput').value || '').replace(/\D/g, '').slice(0, 6);
+        }
+
+        function showPhoneToast(msg, ok) {
+            const el = document.getElementById('phoneToast');
+            el.textContent = msg;
+            el.className = 'p-3.5 rounded-2xl text-xs font-extrabold text-center ' +
+                (ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200');
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        function setPhoneProgress(show, msg) {
+            const box = document.getElementById('phoneProgressBox');
+            const txt = document.getElementById('phoneProgressText');
+            if (show) {
+                txt.textContent = msg || 'Gönderiliyor...';
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        window.connectPhonePeer = function() {
+            const code = getCleanPhoneCode();
+            const statusEl = document.getElementById('phoneConnStatus');
+            if (code.length !== 6) {
+                statusEl.textContent = 'Lütfen tahtadaki 6 haneli kodu eksiksiz yazın.';
+                statusEl.className = 'text-[11px] font-bold text-rose-600 mt-1.5';
+                return;
+            }
+            statusEl.textContent = 'Tahta kodu hazır (' + code + '). Dosya seçip gönderebilirsiniz!';
+            statusEl.className = 'text-[11px] font-bold text-emerald-600 mt-1.5';
+
+            // Arka planda büyük dosyalar için P2P bağlantısı da kur
+            if (typeof Peer !== 'undefined') {
+                try {
+                    if (phonePeer) phonePeer.destroy();
+                    phonePeer = new Peer();
+                    phonePeer.on('open', () => {
+                        phoneConn = phonePeer.connect('halit-tahta-' + code, { reliable: true });
+                        phoneConn.on('open', () => {
+                            statusEl.textContent = '✓ Tahtaya doğrudan yüksek hızlı bağlantı kuruldu (' + code + ')';
+                            statusEl.className = 'text-[11px] font-bold text-emerald-600 mt-1.5';
+                        });
+                    });
+                } catch (e) {}
+            }
+        };
+
+        // Fotoğrafı tarayıcıda netliği koruyarak optimize et (~1600px, ~200-400 KB)
+        function compressImageToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onerror = reject;
+                    img.onload = () => {
+                        const maxDim = 1600;
+                        let w = img.width, h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                            else { w = Math.round(w * maxDim / h); h = maxDim; }
+                        }
+                        const c = document.createElement('canvas');
+                        c.width = w; c.height = h;
+                        const ctx = c.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(c.toDataURL('image/jpeg', 0.82));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onerror = reject;
+                r.onload = e => resolve(e.target.result);
+                r.readAsDataURL(file);
+            });
+        }
+
+        function readFileAsArrayBuffer(file) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onerror = reject;
+                r.onload = e => resolve(e.target.result);
+                r.readAsArrayBuffer(file);
+            });
+        }
+
+        async function sendViaFirestore(code, payload) {
+            if (!db) throw new Error('Bulut bağlantısı yok');
+            await db.collection('tahta_odalari').doc(code).collection('items').add({
+                ...payload,
+                createdAt: Date.now()
+            });
+        }
+
+        function sendViaPeer(code, payload) {
+            return new Promise((resolve, reject) => {
+                if (typeof Peer === 'undefined') return reject(new Error('P2P kullanılamıyor'));
+                const trySend = (conn) => {
+                    conn.send(payload);
+                    const timer = setTimeout(() => resolve(), 2500);
+                    conn.on('data', d => { if (d && d.ack) { clearTimeout(timer); resolve(); } });
+                };
+
+                if (phoneConn && phoneConn.open) {
+                    trySend(phoneConn);
+                } else {
+                    const p = new Peer();
+                    const failTimer = setTimeout(() => { p.destroy(); reject(new Error('Tahtaya doğrudan bağlantı zaman aşımına uğradı')); }, 10000);
+                    p.on('open', () => {
+                        const c = p.connect('halit-tahta-' + code, { reliable: true });
+                        c.on('open', () => {
+                            clearTimeout(failTimer);
+                            phoneConn = c;
+                            trySend(c);
+                        });
+                        c.on('error', err => { clearTimeout(failTimer); reject(err); });
+                    });
+                    p.on('error', err => { clearTimeout(failTimer); reject(err); });
+                }
+            });
+        }
+
+        window.handlePhoneFileSelect = async function(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const code = getCleanPhoneCode();
+            if (code.length !== 6) {
+                showPhoneToast('Önce tahtadaki 6 haneli kodu yazın!', false);
+                return;
+            }
+
+            try {
+                if (file.type.startsWith('image/')) {
+                    setPhoneProgress(true, 'Fotoğraf hazırlanıyor ve tahtaya gönderiliyor...');
+                    const dataUrl = await compressImageToDataUrl(file);
+                    await sendViaFirestore(code, { type: 'image', name: file.name, dataUrl });
+                    showPhoneToast('✓ Fotoğraf saniyeler içinde tahtaya gönderildi!', true);
+                } else if (file.type === 'application/pdf') {
+                    if (file.size <= 680 * 1024) {
+                        setPhoneProgress(true, 'PDF tahtaya gönderiliyor...');
+                        const dataUrl = await readFileAsDataUrl(file);
+                        await sendViaFirestore(code, { type: 'pdf', name: file.name, dataUrl });
+                        showPhoneToast('✓ PDF belgesi tahtada açıldı!', true);
+                    } else {
+                        setPhoneProgress(true, 'Büyük PDF doğrudan tahtaya aktarılıyor...');
+                        const buffer = await readFileAsArrayBuffer(file);
+                        await sendViaPeer(code, { type: 'pdf', name: file.name, mime: file.type, buffer });
+                        showPhoneToast('✓ Büyük PDF doğrudan tahtaya aktarıldı!', true);
+                    }
+                } else if (file.type.startsWith('video/')) {
+                    setPhoneProgress(true, 'Video doğrudan tahtaya aktarılıyor (ekranı kapatmayın)...');
+                    const buffer = await readFileAsArrayBuffer(file);
+                    await sendViaPeer(code, { type: 'video', name: file.name, mime: file.type, buffer });
+                    showPhoneToast('✓ Video doğrudan tahtada açıldı!', true);
+                } else {
+                    showPhoneToast('Lütfen fotoğraf, PDF veya video dosyası seçin.', false);
+                }
+            } catch (err) {
+                console.error(err);
+                showPhoneToast('Gönderilemedi: Tahta ekranının açık ve kodun doğru olduğundan emin olun.', false);
+            } finally {
+                setPhoneProgress(false);
+            }
+        };
+
+        window.sendTextToBoard = async function() {
+            const code = getCleanPhoneCode();
+            const textEl = document.getElementById('phoneTextInput');
+            const text = (textEl.value || '').trim();
+            if (code.length !== 6) {
+                showPhoneToast('Önce tahtadaki 6 haneli kodu yazın!', false);
+                return;
+            }
+            if (!text) {
+                showPhoneToast('Göndermek için bir metin veya link yazın.', false);
+                return;
+            }
+
+            try {
+                setPhoneProgress(true, 'Metin tahtaya yansıtılıyor...');
+                await sendViaFirestore(code, {
+                    type: 'text',
+                    name: text.slice(0, 28) + (text.length > 28 ? '...' : ''),
+                    text
+                });
+                textEl.value = '';
+                showPhoneToast('✓ Metin tahtaya yansıtıldı!', true);
+            } catch (err) {
+                showPhoneToast('Metin gönderilemedi, bağlantıyı kontrol edin.', false);
+            } finally {
+                setPhoneProgress(false);
+            }
+        };
+
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
+
+        // ============================================================
+        // 7. BAŞLANGIÇ: URL'DE ?kod= VARSA DOĞRUDAN TELEFON MODUNDA AÇ
+        // ============================================================
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = (params.get('kod') || '').replace(/\D/g, '').slice(0, 6);
+        if (urlCode.length === 6) {
+            document.getElementById('phoneRoomInput').value = urlCode;
+            switchMode('phone');
+            connectPhonePeer();
+        } else if (params.get('mod') === 'telefon') {
+            switchMode('phone');
+        } else {
+            switchMode('board');
+        }
+    })();
+    </script>
+</body>
+</html>
