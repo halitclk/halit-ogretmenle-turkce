@@ -107,6 +107,13 @@ const educationalGames = {
         desc: "Atasözleri ve deyimlerdeki eksik sözcükleri doğru seçeneklerle tamamlayarak puan toplayacağınız, anlamlarını pekiştiren eğlenceli Türkçe oyunu.",
         url: "bosluk-doldur-deyim-atasozu.html",
         frameTitle: "Boşluğu Doldur: Deyim & Atasözü Ustası — Oyun Ekranı"
+    },
+    meydan: {
+        title: "🏆 Türkçe Oyun Meydanı (4'ü 1 Arada Yarışma)",
+        badge: "5. Sınıf • 2 Kişilik Akıllı Tahta Etkinlikleri",
+        desc: "Kelime Avcıları, Hikâye Tamamlama, Kelime Zinciri ve Kelime Tamamlama etkinlikleriyle iki arkadaşın aynı ekranda yarışabildiği 4'ü 1 arada Türkçe oyun alanı.",
+        url: "turkce-oyun-meydani.html",
+        frameTitle: "Türkçe Oyun Meydanı — 4'ü 1 Arada Yarışma Ekranı"
     }
 };
 
@@ -128,10 +135,11 @@ const siteSearchIndex = [
     { type: "Video Ders", icon: "🎬", title: "Büyük Harflerin Şarkısı (Tanıtım)", keywords: "büyük harfler tanıtım şarkı", action: () => openSiteVideo('_Q3ZbMq8Oew', 'Büyük Harflerin Şarkısı (Tanıtım)', 'Büyük Harflerin Şarkısı ders videomuzun tanıtımı.') },
     { type: "Video Ders", icon: "🎬", title: "8. Sınıflar İçin 3 Adımda Fiilimsiler (Tanıtım)", keywords: "fiilimsiler 8. sınıf tanıtım", action: () => openSiteVideo('qeL9oy8UTu0', '8. Sınıflar İçin 3 Adımda Fiilimsiler (Tanıtım)', 'Fiilimsiler hiç bu kadar kolay olmamıştı! 3 Adımda Fiilimsiler tanıtımı.') },
 
-    // 3 Eğitici Oyun
+    // 4 Eğitici Oyun
     { type: "Türkçe Oyunu", icon: "🎯", title: "Genel Anlamlı Kelimeler Macerası", keywords: "oyun genel özel anlamlı kelimeler sözcükte anlam 5 6 sınıf", action: () => { switchGame('genel'); scrollToSection('oyunlar'); } },
     { type: "Türkçe Oyunu", icon: "📖", title: "Özet Çıkarma Macerası — Hikâye Oyunu", keywords: "oyun özet çıkarma hikaye metin paragraf", action: () => { switchGame('ozet'); scrollToSection('oyunlar'); } },
     { type: "Türkçe Oyunu", icon: "🧩", title: "Boşluğu Doldur: Deyim & Atasözü Ustası", keywords: "oyun deyim atasözü boşluk doldur söz varlığı", action: () => { switchGame('deyim'); scrollToSection('oyunlar'); } },
+    { type: "Türkçe Oyunu", icon: "🏆", title: "Türkçe Oyun Meydanı (4'ü 1 Arada Yarışma)", keywords: "oyun meydanı kelime avcıları hikaye tamamlama kelime zinciri kelime tamamlama 5. sınıf 2 kişilik yarışma", action: () => { switchGame('meydan'); scrollToSection('oyunlar'); } },
 
     // Dijital Araçlar & Portallar
     { type: "Akıllı Tahta Aracı", icon: "📲", title: "Tahtaya At (Telefondan Fotoğraf, PDF, Video Gönder)", keywords: "tahtaya at qr fotoğraf pdf video akıllı tahta telefon", action: () => { window.location.href = 'tahtaya-at.html'; } },

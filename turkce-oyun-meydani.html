@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TÜRKÇE OYUN MEYDANI — 5. Sınıf Etkinlikleri</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .pop-in { animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .shake { animation: shakeAnim 0.35s ease-in-out; }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-4px); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-indigo-50 via-sky-50 to-amber-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- Üst Çubuk -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-indigo-100 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xl shadow">
+          🏆
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900 dark:text-white leading-tight">TÜRKÇE OYUN MEYDANI</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Kelime Avcıları • Hikâye Tamamlama • Kelime Zinciri • Kelime Tamamlama</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="homeBtn" type="button" class="hidden px-3.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+          🏠 Ana Menü
+        </button>
+        <button id="themeToggleBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+          🌙 Koyu Mod
+        </button>
+        <button id="soundToggleBtn" type="button" class="px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+          🔊 Ses Açık
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-6 pb-10">
+
+    <!-- ANA MENÜ & OYUNCU ADI GİRİŞİ -->
+    <section id="menuView" class="space-y-6 pop-in">
+      <!-- Oyuncu İsimleri Kartı -->
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 shadow-md border border-indigo-100 dark:border-slate-800 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 text-xs font-extrabold uppercase tracking-wider mb-1.5">Yarışmaya Hazırlık</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Yarışmacıların Adlarını Yaz!</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">İki kişilik oyunlarda ekran ikiye bölünür ve iki arkadaş aynı anda yarışır.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/50 px-4 py-2.5 rounded-2xl text-xs font-bold text-amber-900 dark:text-amber-200">
+            <span>🎯</span>
+            <span>Ortaokul 5. Sınıf Türkçe Seviyesi</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/40 border-2 border-sky-200 dark:border-sky-800 space-y-2">
+            <label for="p1NameInput" class="block text-xs font-extrabold uppercase tracking-wide text-sky-800 dark:text-sky-300">🔵 1. Öğrenci Adı (Sol Taraf)</label>
+            <input id="p1NameInput" type="text" maxlength="18" placeholder="Örn: Zeynep" value="1. Yarışmacı"
+              class="w-full px-4 py-2.5 rounded-xl border border-sky-300 dark:border-sky-700 bg-white dark:bg-slate-800 font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/40 border-2 border-rose-200 dark:border-rose-800 space-y-2">
+            <label for="p2NameInput" class="block text-xs font-extrabold uppercase tracking-wide text-rose-800 dark:text-rose-300">🔴 2. Öğrenci Adı (Sağ Taraf)</label>
+            <input id="p2NameInput" type="text" maxlength="18" placeholder="Örn: Kerem" value="2. Yarışmacı"
+              class="w-full px-4 py-2.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-800 font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Oyun Kartı -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- 1. Kelime Avcıları -->
+        <button type="button" data-game="hunters"
+          class="game-card text-left bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-md border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 hover:shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-indigo-900/60 text-2xl flex items-center justify-center">🏹</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold">⚔️ 2 Kişilik • 120 sn</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">1. Kelime Avcıları</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Tahtaya yazılan kök kelimeden türetilebilecek yeni kelimeleri bul! Rakibinden daha çok kelime yazarak puanları topla.
+            </p>
+          </div>
+          <div class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">Oyuna Başla →</div>
+        </button>
+
+        <!-- 2. Hikâye Tamamlama -->
+        <button type="button" data-game="story"
+          class="game-card text-left bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-md border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-400 hover:shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/60 text-2xl flex items-center justify-center">📖</span>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold">✨ 10 Farklı Hikâye</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">2. Hikâye Tamamlama Etkinliği</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Verilen giriş cümlesi ve devam cümlesi arasındaki 1 veya 2 boşluğu en anlamlı cümlelerle tamamla, 10 farklı hikâyeyi bütünleştir!
+            </p>
+          </div>
+          <div class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">Oyuna Başla →</div>
+        </button>
+
+        <!-- 3. Kelime Zinciri -->
+        <button type="button" data-game="chain"
+          class="game-card text-left bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-md border-2 border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-400 hover:shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-900/60 text-2xl flex items-center justify-center">🔗</span>
+              <span class="px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-extrabold">⚔️ 2 Kişilik • 120 sn</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">3. Kelime Zinciri</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              İlk kelimenin son harfiyle başlayan yeni kelimeler türet! İkiye bölünmüş ekranda kendi zincirini kesintisiz uzat.
+            </p>
+          </div>
+          <div class="text-sm font-extrabold text-amber-700 dark:text-amber-400">Oyuna Başla →</div>
+        </button>
+
+        <!-- 4. Kelime Tamamlama -->
+        <button type="button" data-game="complete"
+          class="game-card text-left bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-md border-2 border-slate-200 dark:border-slate-800 hover:border-violet-500 dark:hover:border-violet-400 hover:shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="w-12 h-12 rounded-2xl bg-violet-100 dark:bg-violet-900/60 text-2xl flex items-center justify-center">🔤</span>
+              <span class="px-3 py-1 rounded-full bg-violet-50 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-xs font-extrabold">⚔️ 2 Kişilik • 32 Kelime</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">4. Kelime Tamamlama</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Anlamı verilen ve harfleri eksik bırakılan kelimeyi bul! İki yarışmacı aynı anda eksik harfleri tamamlayarak yarışır.
+            </p>
+          </div>
+          <div class="text-sm font-extrabold text-violet-700 dark:text-violet-400">Oyuna Başla →</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- OYUN 1: KELİME AVCILARI (İKİYE BÖLÜNMÜŞ EKRAN - 120 SN)   -->
+    <!-- ========================================================= -->
+    <section id="huntersView" class="hidden space-y-4 pop-in">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-md border border-indigo-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">1. Oyun • Kelime Avcıları</span>
+          <div class="flex items-center gap-3 mt-1">
+            <span class="text-sm font-bold text-slate-600 dark:text-slate-400">Tahtadaki Kök Kelime:</span>
+            <span id="hunterRootWord" class="px-4 py-1.5 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xl sm:text-2xl font-black tracking-wide shadow"></span>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/50 text-center">
+            <div class="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase">Süre</div>
+            <div id="hunterTimer" class="text-xl font-black text-amber-700 dark:text-amber-400">120</div>
+          </div>
+          <button id="hunterNextRootBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold cursor-pointer">
+            🔄 Kökü Değiştir
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Sol Oyuncu -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-md border-2 border-sky-300 dark:border-sky-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-sky-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-sky-500"></span>
+              <h3 id="hunterP1Name" class="text-lg font-extrabold text-sky-900 dark:text-sky-300"></h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200 text-sm font-black"><span id="hunterP1Score">0</span> Puan</span>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="hunterP1Input" type="text" autocomplete="off" placeholder="Kökten türemiş kelime yaz..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-sky-500 focus:outline-none text-sm font-bold" />
+            <button id="hunterP1Submit" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm cursor-pointer">Ekle</button>
+          </div>
+
+          <div id="hunterP1Msg" class="text-xs font-bold min-h-[20px]"></div>
+
+          <div class="bg-sky-50/70 dark:bg-sky-950/30 rounded-2xl p-3 min-h-[140px]">
+            <div class="text-xs font-bold text-sky-800 dark:text-sky-300 mb-2">Bulunan Kelimeler:</div>
+            <div id="hunterP1Found" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Sağ Oyuncu -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-md border-2 border-rose-300 dark:border-rose-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-rose-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-rose-500"></span>
+              <h3 id="hunterP2Name" class="text-lg font-extrabold text-rose-900 dark:text-rose-300"></h3>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-900 dark:text-rose-200 text-sm font-black"><span id="hunterP2Score">0</span> Puan</span>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="hunterP2Input" type="text" autocomplete="off" placeholder="Kökten türemiş kelime yaz..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-rose-200 dark:border-rose-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-rose-500 focus:outline-none text-sm font-bold" />
+            <button id="hunterP2Submit" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">Ekle</button>
+          </div>
+
+          <div id="hunterP2Msg" class="text-xs font-bold min-h-[20px]"></div>
+
+          <div class="bg-rose-50/70 dark:bg-rose-950/30 rounded-2xl p-3 min-h-[140px]">
+            <div class="text-xs font-bold text-rose-800 dark:text-rose-300 mb-2">Bulunan Kelimeler:</div>
+            <div id="hunterP2Found" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="hunterWinnerBanner" class="hidden bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-400 dark:border-emerald-700 rounded-3xl p-5 text-center space-y-2 pop-in">
+        <div id="hunterWinnerText" class="text-xl font-extrabold text-emerald-900 dark:text-emerald-200"></div>
+        <button id="hunterRestartBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">
+          🚀 Yeni Kök ile Tekrar Yarış
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- OYUN 2: HİKÂYE TAMAMLAMA ETKİNLİĞİ (10 HİKÂYE)            -->
+    <!-- ========================================================= -->
+    <section id="storyView" class="hidden max-w-4xl mx-auto space-y-5 pop-in">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 shadow-md border border-emerald-100 dark:border-slate-800 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">2. Oyun • Hikâye Tamamlama Etkinliği</span>
+            <h2 id="storyTitle" class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5"></h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="storyTurnBadge" class="px-3 py-1.5 rounded-full bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-200 text-xs font-extrabold"></span>
+            <span id="storyProgressBadge" class="px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold"></span>
+          </div>
+        </div>
+
+        <div id="storyCanvas" class="bg-gradient-to-b from-amber-50/60 to-white dark:from-slate-800/80 dark:to-slate-900 border-2 border-amber-200 dark:border-amber-800/60 rounded-2xl p-5 space-y-3 text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-200"></div>
+
+        <div class="space-y-2.5">
+          <div id="storyInstruction" class="text-sm font-bold text-slate-700 dark:text-slate-300"></div>
+          <div id="storyOptions" class="space-y-2.5"></div>
+        </div>
+
+        <div id="storyFeedback" class="hidden rounded-2xl p-4 border-2 pop-in"></div>
+
+        <div class="flex items-center justify-between pt-2">
+          <div class="text-sm font-bold text-slate-600 dark:text-slate-400">
+            Skor: <span id="storyScoreDisplay" class="text-emerald-700 dark:text-emerald-400 font-black">0</span>
+          </div>
+          <button id="storyNextBtn" type="button" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">
+            Sonraki Hikâye →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- OYUN 3: KELİME ZİNCİRİ (İKİYE BÖLÜNMÜŞ EKRAN - 120 SN)    -->
+    <!-- ========================================================= -->
+    <section id="chainView" class="hidden space-y-4 pop-in">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-md border border-amber-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">3. Oyun • Kelime Zinciri</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Son Harften Yeni Kelime Türet!</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-700/50 text-center">
+            <div class="text-[11px] font-bold text-amber-800 dark:text-amber-300 uppercase">Süre</div>
+            <div id="chainTimer" class="text-xl font-black text-amber-700 dark:text-amber-400">120</div>
+          </div>
+          <button id="chainResetBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-bold cursor-pointer">
+            🔄 Zinciri Yenile
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Sol Yarışmacı -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-md border-2 border-sky-300 dark:border-sky-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-sky-100 dark:border-slate-800 pb-3">
+            <h3 id="chainP1Name" class="text-lg font-extrabold text-sky-900 dark:text-sky-300"></h3>
+            <span class="px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200 text-sm font-black"><span id="chainP1Score">0</span> Puan</span>
+          </div>
+
+          <div class="bg-sky-50 dark:bg-sky-950/40 rounded-2xl p-3.5 text-center">
+            <div class="text-xs font-bold text-sky-700 dark:text-sky-300">Son Kelime (Hedef Harf Vurgulu):</div>
+            <div id="chainP1Current" class="text-2xl font-black text-slate-900 dark:text-white mt-1"></div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="chainP1Input" type="text" autocomplete="off" placeholder="Son harfle başlayan kelime..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-sky-500 focus:outline-none text-sm font-bold" />
+            <button id="chainP1Submit" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm cursor-pointer">Bağla</button>
+          </div>
+
+          <div id="chainP1Msg" class="text-xs font-bold min-h-[20px]"></div>
+
+          <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 max-h-40 overflow-y-auto">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Zincir Halkaları:</div>
+            <div id="chainP1History" class="flex flex-wrap items-center gap-1.5 text-xs font-bold"></div>
+          </div>
+        </div>
+
+        <!-- Sağ Yarışmacı -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-md border-2 border-rose-300 dark:border-rose-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-rose-100 dark:border-slate-800 pb-3">
+            <h3 id="chainP2Name" class="text-lg font-extrabold text-rose-900 dark:text-rose-300"></h3>
+            <span class="px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-900 dark:text-rose-200 text-sm font-black"><span id="chainP2Score">0</span> Puan</span>
+          </div>
+
+          <div class="bg-rose-50 dark:bg-rose-950/40 rounded-2xl p-3.5 text-center">
+            <div class="text-xs font-bold text-rose-700 dark:text-rose-300">Son Kelime (Hedef Harf Vurgulu):</div>
+            <div id="chainP2Current" class="text-2xl font-black text-slate-900 dark:text-white mt-1"></div>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="chainP2Input" type="text" autocomplete="off" placeholder="Son harfle başlayan kelime..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-rose-200 dark:border-rose-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-rose-500 focus:outline-none text-sm font-bold" />
+            <button id="chainP2Submit" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">Bağla</button>
+          </div>
+
+          <div id="chainP2Msg" class="text-xs font-bold min-h-[20px]"></div>
+
+          <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 max-h-40 overflow-y-auto">
+            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Zincir Halkaları:</div>
+            <div id="chainP2History" class="flex flex-wrap items-center gap-1.5 text-xs font-bold"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="chainWinnerBanner" class="hidden bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-400 dark:border-emerald-700 rounded-3xl p-5 text-center space-y-2 pop-in">
+        <div id="chainWinnerText" class="text-xl font-extrabold text-emerald-900 dark:text-emerald-200"></div>
+        <button id="chainRestartBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm cursor-pointer">
+          🚀 Yeni Zincir Başlat
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- OYUN 4: KELİME TAMAMLAMA (İKİYE BÖLÜNMÜŞ EKRAN - 32 KELİME)-->
+    <!-- ========================================================= -->
+    <section id="completeView" class="hidden space-y-4 pop-in">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 shadow-md border border-violet-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-400">4. Oyun • Kelime Tamamlama</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Anlamı Oku, Eksik Harfleri Tamamla!</h2>
+        </div>
+        <button id="completeNextRoundBtn" type="button" class="px-4 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold cursor-pointer">
+          🎲 Yeni Kelimeler Getir
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Sol Oyuncu -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-md border-2 border-sky-300 dark:border-sky-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-sky-100 dark:border-slate-800 pb-3">
+            <h3 id="compP1Name" class="text-lg font-extrabold text-sky-900 dark:text-sky-300"></h3>
+            <span class="px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-900 dark:text-sky-200 text-sm font-black"><span id="compP1Score">0</span> Puan</span>
+          </div>
+
+          <div class="bg-sky-50/80 dark:bg-sky-950/40 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-extrabold text-sky-800 dark:text-sky-300 uppercase">Kelimenin Anlamı:</div>
+            <p id="compP1Meaning" class="text-sm font-semibold text-slate-800 dark:text-slate-200"></p>
+          </div>
+
+          <div id="compP1Mask" class="flex flex-wrap justify-center gap-1.5 py-2"></div>
+
+          <div class="flex gap-2">
+            <input id="compP1Input" type="text" autocomplete="off" placeholder="Tam kelimeyi yaz..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-sky-200 dark:border-sky-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-sky-500 focus:outline-none text-sm font-bold uppercase" />
+            <button id="compP1Submit" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm cursor-pointer">Kontrol Et</button>
+          </div>
+
+          <div id="compP1Letters" class="flex flex-wrap justify-center gap-1.5"></div>
+          <div id="compP1Msg" class="text-xs font-bold min-h-[20px] text-center"></div>
+        </div>
+
+        <!-- Sağ Oyuncu -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-md border-2 border-rose-300 dark:border-rose-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-rose-100 dark:border-slate-800 pb-3">
+            <h3 id="compP2Name" class="text-lg font-extrabold text-rose-900 dark:text-rose-300"></h3>
+            <span class="px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-900 dark:text-rose-200 text-sm font-black"><span id="compP2Score">0</span> Puan</span>
+          </div>
+
+          <div class="bg-rose-50/80 dark:bg-rose-950/40 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-extrabold text-rose-800 dark:text-rose-300 uppercase">Kelimenin Anlamı:</div>
+            <p id="compP2Meaning" class="text-sm font-semibold text-slate-800 dark:text-slate-200"></p>
+          </div>
+
+          <div id="compP2Mask" class="flex flex-wrap justify-center gap-1.5 py-2"></div>
+
+          <div class="flex gap-2">
+            <input id="compP2Input" type="text" autocomplete="off" placeholder="Tam kelimeyi yaz..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-rose-200 dark:border-rose-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:border-rose-500 focus:outline-none text-sm font-bold uppercase" />
+            <button id="compP2Submit" type="button" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">Kontrol Et</button>
+          </div>
+
+          <div id="compP2Letters" class="flex flex-wrap justify-center gap-1.5"></div>
+          <div id="compP2Msg" class="text-xs font-bold min-h-[20px] text-center"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Alt Bilgi -->
+  <footer class="border-t border-indigo-100 dark:border-slate-800 bg-white/70 dark:bg-slate-900/80 backdrop-blur py-4 px-4 text-center">
+    <p class="text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400">
+      Bu etkinlik <span class="text-indigo-700 dark:text-indigo-400 font-extrabold">halitclk</span> tarafından tasarlanmıştır.
+    </p>
+  </footer>
+
+  <script>
+    // =====================================================
+    // GENEL DURUM, KOYU MOD VE SES EFEKTLERİ
+    // =====================================================
+    const appState = {
+      p1Name: "1. Yarışmacı",
+      p2Name: "2. Yarışmacı",
+      soundOn: true,
+      darkMode: false,
+      activeTimer: null
+    };
+
+    const themeBtn = document.getElementById("themeToggleBtn");
+    function applyTheme(isDark) {
+      appState.darkMode = isDark;
+      document.documentElement.classList.toggle("dark", isDark);
+      themeBtn.textContent = isDark ? "☀️ Açık Mod" : "🌙 Koyu Mod";
+      try {
+        localStorage.setItem("turkce_meydan_dark", isDark ? "1" : "0");
+      } catch (e) {}
+    }
+
+    try {
+      if (localStorage.getItem("turkce_meydan_dark") === "1") {
+        applyTheme(true);
+      }
+    } catch (e) {}
+
+    themeBtn.addEventListener("click", () => {
+      playSound("click");
+      applyTheme(!appState.darkMode);
+    });
+
+    let audioCtx = null;
+    function playSound(type) {
+      if (!appState.soundOn) return;
+      try {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const now = audioCtx.currentTime;
+        if (type === "good") {
+          [523.25, 659.25].forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.12, now + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.18);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.18);
+          });
+        } else if (type === "bad") {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          g.gain.setValueAtTime(0.08, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.18);
+        } else {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(480, now);
+          g.gain.setValueAtTime(0.05, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.06);
+        }
+      } catch (e) {}
+    }
+
+    function trLower(str) {
+      return (str || "").trim().toLocaleLowerCase("tr-TR");
+    }
+
+    function clearTimers() {
+      if (appState.activeTimer) {
+        clearInterval(appState.activeTimer);
+        appState.activeTimer = null;
+      }
+    }
+
+    function showView(viewId) {
+      clearTimers();
+      ["menuView", "huntersView", "storyView", "chainView", "completeView"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(viewId).classList.remove("hidden");
+      document.getElementById("homeBtn").classList.toggle("hidden", viewId === "menuView");
+    }
+
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      playSound("click");
+      showView("menuView");
+    });
+
+    document.getElementById("soundToggleBtn").addEventListener("click", (e) => {
+      appState.soundOn = !appState.soundOn;
+      e.target.textContent = appState.soundOn ? "🔊 Ses Açık" : "🔇 Sessiz";
+    });
+
+    function syncPlayerNames() {
+      const n1 = document.getElementById("p1NameInput").value.trim();
+      const n2 = document.getElementById("p2NameInput").value.trim();
+      appState.p1Name = n1 || "1. Yarışmacı";
+      appState.p2Name = n2 || "2. Yarışmacı";
+    }
+
+    document.querySelectorAll(".game-card").forEach(card => {
+      card.addEventListener("click", () => {
+        playSound("click");
+        syncPlayerNames();
+        const g = card.dataset.game;
+        if (g === "hunters") startHuntersGame();
+        else if (g === "story") startStoryGame();
+        else if (g === "chain") startChainGame();
+        else if (g === "complete") startCompleteGame();
+      });
+    });
+
+    // =====================================================
+    // 1. KELİME AVCILARI (120 SANİYE)
+    // =====================================================
+    const HUNTER_ROOTS = [
+      {
+        root: "göz",
+        valid: ["gözlük", "gözlükçü", "gözlüklü", "gözlüksüz", "gözsüz", "gözcü", "gözcülük", "gözlem", "gözlemci", "göze", "gözde", "gözlükçülük"]
+      },
+      {
+        root: "su",
+        valid: ["sulu", "susuz", "susuzluk", "sucu", "suculuk", "suluk", "sulama", "sulamak", "sulanmak", "sula"]
+      },
+      {
+        root: "yol",
+        valid: ["yolcu", "yolculuk", "yolluk", "yolsuz", "yolsuzluk", "yollu", "yoldaş", "yoldaşlık", "yollamak"]
+      },
+      {
+        root: "ev",
+        valid: ["evli", "evlilik", "evsiz", "evsizlik", "evcil", "evcilleşmek", "evdekiler", "evcek"]
+      },
+      {
+        root: "kitap",
+        valid: ["kitapçı", "kitaplık", "kitapçık", "kitapsız", "kitapçılık", "kitaplı"]
+      },
+      {
+        root: "bilgi",
+        valid: ["bilgili", "bilgisiz", "bilgisizlik", "bilgisayar", "bilgin", "bilginlik", "bilgilendirmek"]
+      },
+      {
+        root: "şeker",
+        valid: ["şekerli", "şekersiz", "şekerci", "şekercilik", "şekerlik", "şekerleme", "şekerpare"]
+      },
+      {
+        root: "ses",
+        valid: ["sesli", "sessiz", "sessizlik", "seslenmek", "sesteş", "seslendirici", "sessizce"]
+      }
+    ];
+
+    const hunterState = {
+      rootIdx: 0,
+      timeLeft: 120,
+      p1Score: 0,
+      p2Score: 0,
+      p1Found: [],
+      p2Found: [],
+      ended: false
+    };
+
+    function startHuntersGame() {
+      showView("huntersView");
+      document.getElementById("hunterP1Name").textContent = appState.p1Name;
+      document.getElementById("hunterP2Name").textContent = appState.p2Name;
+      hunterState.p1Score = 0;
+      hunterState.p2Score = 0;
+      hunterState.rootIdx = Math.floor(Math.random() * HUNTER_ROOTS.length);
+      loadHunterRound();
+    }
+
+    function loadHunterRound() {
+      clearTimers();
+      hunterState.timeLeft = 120;
+      hunterState.p1Found = [];
+      hunterState.p2Found = [];
+      hunterState.ended = false;
+
+      const item = HUNTER_ROOTS[hunterState.rootIdx];
+      document.getElementById("hunterRootWord").textContent = item.root.toUpperCase("tr-TR");
+      document.getElementById("hunterTimer").textContent = hunterState.timeLeft;
+      document.getElementById("hunterP1Score").textContent = hunterState.p1Score;
+      document.getElementById("hunterP2Score").textContent = hunterState.p2Score;
+      document.getElementById("hunterP1Found").innerHTML = "";
+      document.getElementById("hunterP2Found").innerHTML = "";
+      document.getElementById("hunterP1Msg").textContent = "";
+      document.getElementById("hunterP2Msg").textContent = "";
+      document.getElementById("hunterWinnerBanner").classList.add("hidden");
+
+      appState.activeTimer = setInterval(() => {
+        hunterState.timeLeft--;
+        document.getElementById("hunterTimer").textContent = hunterState.timeLeft;
+        if (hunterState.timeLeft <= 0) {
+          clearTimers();
+          hunterState.ended = true;
+          const banner = document.getElementById("hunterWinnerBanner");
+          const txt = document.getElementById("hunterWinnerText");
+          if (hunterState.p1Score > hunterState.p2Score) {
+            txt.textContent = `🏆 Süre Doldu! Kazanan: ${appState.p1Name} (${hunterState.p1Score} puan)!`;
+          } else if (hunterState.p2Score > hunterState.p1Score) {
+            txt.textContent = `🏆 Süre Doldu! Kazanan: ${appState.p2Name} (${hunterState.p2Score} puan)!`;
+          } else {
+            txt.textContent = `🤝 Süre Doldu! Berabere (${hunterState.p1Score} - ${hunterState.p2Score})!`;
+          }
+          banner.classList.remove("hidden");
+          if (typeof confetti === "function") confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } });
+        }
+      }, 1000);
+    }
+
+    function submitHunterWord(player, rawWord) {
+      if (hunterState.ended) return;
+      const item = HUNTER_ROOTS[hunterState.rootIdx];
+      const word = trLower(rawWord);
+      const msgEl = document.getElementById(`hunterP${player}Msg`);
+      const foundArr = player === 1 ? hunterState.p1Found : hunterState.p2Found;
+
+      if (!word || word === item.root) {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+        msgEl.textContent = "Kökün kendisi değil, yeni türemiş bir kelime bulmalısın!";
+        return;
+      }
+      if (foundArr.includes(word)) {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-amber-600 dark:text-amber-400";
+        msgEl.textContent = `"${word}" kelimesini zaten buldun!`;
+        return;
+      }
+
+      const startsWithRoot = word.startsWith(item.root) && word.length > item.root.length + 1 && word.length <= 16;
+      if (item.valid.includes(word) || startsWithRoot) {
+        playSound("good");
+        foundArr.push(word);
+        if (player === 1) hunterState.p1Score += 10;
+        else hunterState.p2Score += 10;
+
+        document.getElementById(`hunterP${player}Score`).textContent = player === 1 ? hunterState.p1Score : hunterState.p2Score;
+        const badge = document.createElement("span");
+        badge.className = player === 1
+          ? "px-2.5 py-1 rounded-lg bg-sky-600 text-white text-xs font-bold pop-in"
+          : "px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold pop-in";
+        badge.textContent = word;
+        document.getElementById(`hunterP${player}Found`).appendChild(badge);
+
+        msgEl.className = "text-xs font-bold text-emerald-700 dark:text-emerald-400";
+        msgEl.textContent = `🌟 Süpersin! "${word}" (+10 puan)`;
+      } else {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+        msgEl.textContent = `😕 Olmadı dostum! "${word}" bu kökten türemiş geçerli bir kelime değil.`;
+      }
+    }
+
+    [1, 2].forEach(p => {
+      const inp = document.getElementById(`hunterP${p}Input`);
+      document.getElementById(`hunterP${p}Submit`).addEventListener("click", () => {
+        submitHunterWord(p, inp.value);
+        inp.value = "";
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          submitHunterWord(p, inp.value);
+          inp.value = "";
+        }
+      });
+    });
+
+    document.getElementById("hunterNextRootBtn").addEventListener("click", () => {
+      playSound("click");
+      hunterState.rootIdx = (hunterState.rootIdx + 1) % HUNTER_ROOTS.length;
+      loadHunterRound();
+    });
+    document.getElementById("hunterRestartBtn").addEventListener("click", () => {
+      playSound("click");
+      hunterState.rootIdx = (hunterState.rootIdx + 1) % HUNTER_ROOTS.length;
+      loadHunterRound();
+    });
+
+    // =====================================================
+    // 2. HİKÂYE TAMAMLAMA ETKİNLİĞİ (10 FARKLI HİKÂYE)
+    // =====================================================
+    const STORY_TASKS = [
+      {
+        title: "1. Ormandaki Gizemli Ses",
+        intro: "Elif ve arkadaşları hafta sonu izci kampı için ormana gitmişlerdi. Çadırlarını kurduktan sonra çalıların arasından ince bir miyavlama sesi duydular.",
+        blanksCount: 2,
+        outro: "Yavru kediyi battaniyeye sarıp kamp sorumlusu öğretmenlerine götürdüler ve ona sıcak süt verdiler.",
+        steps: [
+          {
+            prompt: "1. Boşluk için hikâyeye en uygun cümleyi seç:",
+            options: [
+              "Sesin geldiği yöne dikkatlice yaklaşınca küçük bir yavru kedinin dikene takıldığını gördüler.",
+              "Bu yüzden hemen eve dönüp televizyon izlemeye karar verdiler.",
+              "Elif yanındaki matematik defterini çıkarıp soru çözmeye başladı."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "2. Boşluk için hikâyeyi devam cümlesine bağlayan cümleyi seç:",
+            options: [
+              "Kediyi incitmeden dikkatlice dikenlerden kurtarıp kucaklarına aldılar.",
+              "Sonra çadırları toplayıp denize yüzmeye gittiler.",
+              "Kediyi orada bırakıp yürüyüşe devam ettiler."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "2. Kütüphanedeki Kayıp Not",
+        intro: "Kerem okul kütüphanesinde proje ödevi için tarih kitaplarını inceliyordu. Kalın bir kitabın sayfalarını çevirirken arasından sararmış bir kâğıt düştü.",
+        blanksCount: 1,
+        outro: "Bunun üzerine kütüphane öğretmeni kâğıdı özenle çerçeveletip okulun anı köşesine astı.",
+        steps: [
+          {
+            prompt: "Aradaki boşluğa gelecek en mantıklı cümleyi seç:",
+            options: [
+              "Kâğıtta okulun ilk mezunlarından birinin yazdığı çok güzel bir teşekkür mektubu vardı.",
+              "Kerem kâğıdı buruşturup hemen çöp kutusuna attı.",
+              "Dışarıda kar yağdığı için herkes bahçeye kartopu oynamaya çıktı."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "3. Büyük Bisiklet Yarışı",
+        intro: "Mahalledeki bisiklet yarışına katılan Mert aylardır antrenman yapıyordu. Yarışın yarısına geldiğinde en yakın rakibi Can'ın zincirinin attığını fark etti.",
+        blanksCount: 2,
+        outro: "İki arkadaş bitiş çizgisini yan yana geçerken tüm mahalle onları ayakta alkışladı.",
+        steps: [
+          {
+            prompt: "1. Boşluk için en uygun cümleyi seç:",
+            options: [
+              "Mert hiç tereddüt etmeden bisikletini durdurup Can'ın yanına koştu.",
+              "Mert daha hızlı pedal çevirip Can'a gülerek uzaklaştı.",
+              "Hakem yarışın bittiğini söyleyip herkesi eve gönderdi."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "2. Boşluk için devam cümlesine uygun bağlantıyı seç:",
+            options: [
+              "Birlikte kısa sürede zinciri yerine taktılar ve yarışa beraber devam ettiler.",
+              "Can bisikletini bırakıp eve yürüyerek döndü.",
+              "Mert kendi bisikletini de bozup kenarda oturdu."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "4. Sınıftaki Fidanlık",
+        intro: "5-B sınıfı öğrencileri çevre haftası için okul bahçesine fidan dikmeye karar verdi. Herkes elinde küçük küreklerle bahçede toplandı.",
+        blanksCount: 1,
+        outro: "Yıllar sonra o fidanlar kocaman ağaçlara dönüştüğünde tüm okul gölgesinde dinlenecekti.",
+        steps: [
+          {
+            prompt: "Aradaki boşluğu en anlamlı şekilde tamamla:",
+            options: [
+              "Toprağı özenle kazıp fidanları diktiler ve can sularını verdiler.",
+              "Bahçede futbol maçı yapıp sınıfa geri döndüler.",
+              "Fidanları sınıftaki dolabın içine kilitlediler."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "5. Yağmurlu Günde Misafir",
+        intro: "Deniz okuldan eve dönerken gökyüzü aniden karardı ve şiddetli bir yağmur başladı. Şemsiyesini evde unuttuğu için bir apartman girişine sığındı.",
+        blanksCount: 2,
+        outro: "Deniz ertesi gün emanet aldığı şemsiyeyi teşekkür ederek yaşlı teyzeye geri verdi.",
+        steps: [
+          {
+            prompt: "1. Boşluk için en uygun cümleyi seç:",
+            options: [
+              "O sırada kapıdan çıkan güler yüzlü yaşlı bir teyze Deniz'in ıslandığını gördü.",
+              "Deniz yağmurun altında oturup resim çizmeye başladı.",
+              "Apartmanın ışıkları sönünce herkes uyudu."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "2. Boşluk için devam cümlesine bağlanan cümleyi seç:",
+            options: [
+              "Yaşlı teyze kendi şemsiyesini Deniz'e uzatarak ıslanmadan eve gitmesini sağladı.",
+              "Deniz şemsiyeyi çöpe atıp koşarak eve gitti.",
+              "Teyze Deniz'e yarın okulun tatil olduğunu söyledi."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "6. Sahildeki Deniz Kaplumbağası",
+        intro: "Yaz tatilinde ailesiyle sahilde yürüyüş yapan Ege, kumların üzerinde ters dönmüş küçük bir deniz kaplumbağası gördü.",
+        blanksCount: 1,
+        outro: "Minik kaplumbağa dalgalara kavuşurken Ege doğaya yardım etmenin mutluluğunu yaşadı.",
+        steps: [
+          {
+            prompt: "Aradaki boşluğa gelecek en doğru cümleyi seç:",
+            options: [
+              "Ege babasının da yardımıyla kaplumbağayı nazikçe düzeltip denize doğru yönlendirdi.",
+              "Ege kaplumbağayı kovaya koyup eve götürmeye karar verdi.",
+              "Ailesiyle birlikte sahilde kumdan kale yarışması yaptılar."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "7. Kaybolan Resim Çantası",
+        intro: "Zeynep resim kursundan çıkıp otobüse bindiğinde en sevdiği boya kalemlerinin bulunduğu çantayı yanında göremedi.",
+        blanksCount: 2,
+        outro: "Öğretmeni Zeynep'e dikkati ve dürüstlüğü için teşekkür eden görevliden çantayı teslim almalarını söyledi.",
+        steps: [
+          {
+            prompt: "1. Boşluk için en uygun cümleyi seç:",
+            options: [
+              "Çok telaşlanan Zeynep hemen kurs merkezini arayarak durumu anlattı.",
+              "Zeynep otobüste şarkı söyleyerek eve gitti.",
+              "Resim yapmayı sevmediği için çantayı bilerek bırakmıştı."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "2. Boşluk için devam cümlesine bağlanan cümleyi seç:",
+            options: [
+              "Kurstaki görevli masanın altında kalan çantayı bulup güvenli bir yere ayırmıştı.",
+              "Görevli çantadaki tüm kalemleri dağıtmıştı.",
+              "Zeynep ertesi gün yeni bir bisiklet aldı."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "8. Köydeki Yıldızlı Gece",
+        intro: "Arda ilk kez dedesinin köyüne gitmişti. Akşam hava kararınca şehirdeki gibi sokak lambaları olmadığı için her yer zifiri karanlık oldu.",
+        blanksCount: 1,
+        outro: "Dedesi ona gökyüzündeki takımyıldızların adlarını tek tek göstererek güzel bir gece masalı anlattı.",
+        steps: [
+          {
+            prompt: "Aradaki boşluğu en anlamlı şekilde tamamla:",
+            options: [
+              "Arda başını gökyüzüne kaldırınca hayatında hiç görmediği kadar çok parlayan yıldızla karşılaştı.",
+              "Arda korktuğu için hemen bilgisayar oyunu oynamaya başladı.",
+              "Sabah olunca dedesiyle birlikte şehre geri döndüler."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "9. Bilim Fuarı Heyecanı",
+        intro: "5-A sınıfı öğrencileri okulun bilim fuarı için güneş enerjisiyle çalışan küçük bir maket araba tasarlamışlardı. Fuar sabahı heyecanla stantlarını kurdular.",
+        blanksCount: 2,
+        outro: "Jüri üyeleri bu yaratıcı çalışmayı birinci seçti ve öğrenciler büyük bir alkış aldı.",
+        steps: [
+          {
+            prompt: "1. Boşluk için en uygun cümleyi seç:",
+            options: [
+              "Fuar alanı güneş almadığı için araba ilk başta hareket etmedi ve herkes biraz endişelendi.",
+              "Öğrenciler fuar yerine müzik dinlemeye gittiler.",
+              "Maket arabayı evde unuttuklarını fark ettiler."
+            ],
+            correct: 0
+          },
+          {
+            prompt: "2. Boşluk için devam cümlesine bağlanan cümleyi seç:",
+            options: [
+              "Öğrenciler standı pencere kenarına taşıyınca güneş ışığıyla araba hızla çalışmaya başladı.",
+              "Sonra maket arabayı parçalayıp kutuya koydular.",
+              "Jüri üyeleri fuarı iptal edip eve gitti."
+            ],
+            correct: 0
+          }
+        ]
+      },
+      {
+        title: "10. Kuş Evi Projesi",
+        intro: "Kış yaklaşınca Selin, bahçedeki kuşların soğuktan üşümemesi için tahtadan küçük bir kuş yuvası yapmaya karar verdi.",
+        blanksCount: 1,
+        outro: "Birkaç gün sonra iki minik serçenin yuvaya yerleştiğini görünce Selin'in içi sımsıcak oldu.",
+        steps: [
+          {
+            prompt: "Aradaki boşluğa gelecek en mantıklı cümleyi seç:",
+            options: [
+              "Babasıyla birlikte yuvayı hazırlayıp bahçedeki yüksek ağacın dalına astılar ve içine yem koydular.",
+              "Selin yuvayı boyadıktan sonra odasındaki rafa süs olarak koydu.",
+              "Kuşların sıcak ülkelere gitmesini beklemeye başladı."
+            ],
+            correct: 0
+          }
+        ]
+      }
+    ];
+
+    const storyState = {
+      idx: 0,
+      stepIdx: 0,
+      filledSentences: [],
+      score: 0,
+      turn: 1
+    };
+
+    function startStoryGame() {
+      showView("storyView");
+      storyState.idx = 0;
+      storyState.score = 0;
+      storyState.turn = 1;
+      loadStoryTask();
+    }
+
+    function loadStoryTask() {
+      const task = STORY_TASKS[storyState.idx];
+      storyState.stepIdx = 0;
+      storyState.filledSentences = [];
+      document.getElementById("storyTitle").textContent = task.title;
+      document.getElementById("storyProgressBadge").textContent = `Hikâye ${storyState.idx + 1} / ${STORY_TASKS.length}`;
+      document.getElementById("storyScoreDisplay").textContent = storyState.score;
+      document.getElementById("storyNextBtn").classList.add("hidden");
+      document.getElementById("storyFeedback").classList.add("hidden");
+      renderStoryStep();
+    }
+
+    function renderStoryStep() {
+      const task = STORY_TASKS[storyState.idx];
+      const currentName = storyState.turn === 1 ? appState.p1Name : appState.p2Name;
+      document.getElementById("storyTurnBadge").textContent = `Sıra: ${currentName}`;
+
+      const canvas = document.getElementById("storyCanvas");
+      let blanksHtml = "";
+      for (let i = 0; i < task.blanksCount; i++) {
+        if (storyState.filledSentences[i]) {
+          blanksHtml += `<p class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-bold pop-in">✅ ${storyState.filledSentences[i]}</p>`;
+        } else {
+          const isCurrent = i === storyState.stepIdx;
+          blanksHtml += `<p class="p-3 rounded-xl border-2 border-dashed ${isCurrent ? "border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-800 dark:text-indigo-200 font-bold" : "border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-400"}">[ ${i + 1}. Boşluk — Buraya uygun cümle gelecek ]</p>`;
+        }
+      }
+
+      canvas.innerHTML = `
+        <p><span class="text-xs font-extrabold uppercase text-amber-700 dark:text-amber-400 mr-1.5">Giriş:</span>${task.intro}</p>
+        ${blanksHtml}
+        <p><span class="text-xs font-extrabold uppercase text-sky-700 dark:text-sky-400 mr-1.5">Devam:</span>${task.outro}</p>
+      `;
+
+      const step = task.steps[storyState.stepIdx];
+      document.getElementById("storyInstruction").textContent = step.prompt;
+
+      const shuffled = step.options.map((text, i) => ({ text, isCorrect: i === step.correct }));
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const optsBox = document.getElementById("storyOptions");
+      optsBox.innerHTML = "";
+      shuffled.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-emerald-500 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/40 transition font-semibold text-slate-800 dark:text-slate-100 text-sm sm:text-base cursor-pointer flex items-start gap-3";
+        btn.innerHTML = `<span class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold text-xs flex items-center justify-center mt-0.5">${String.fromCharCode(65 + i)}</span><span>${opt.text}</span>`;
+        btn.addEventListener("click", () => {
+          const fb = document.getElementById("storyFeedback");
+          fb.classList.remove("hidden");
+          if (opt.isCorrect) {
+            playSound("good");
+            storyState.score += 15;
+            document.getElementById("storyScoreDisplay").textContent = storyState.score;
+            storyState.filledSentences.push(opt.text);
+            fb.className = "rounded-2xl p-4 border-2 border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold text-sm pop-in";
+            fb.textContent = "🌟 Süpersin! Hikâyenin akışına tam oturdu.";
+
+            storyState.turn = storyState.turn === 1 ? 2 : 1;
+            storyState.stepIdx++;
+            if (storyState.stepIdx < task.steps.length) {
+              setTimeout(() => {
+                fb.classList.add("hidden");
+                renderStoryStep();
+              }, 850);
+            } else {
+              renderStoryCompletedCanvas();
+              optsBox.innerHTML = "";
+              document.getElementById("storyInstruction").textContent = "Harika! Hikâye tamamlandı.";
+              const nextBtn = document.getElementById("storyNextBtn");
+              nextBtn.textContent = storyState.idx + 1 < STORY_TASKS.length ? "Sonraki Hikâye →" : "Başa Dön 🏁";
+              nextBtn.classList.remove("hidden");
+              if (typeof confetti === "function") confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+            }
+          } else {
+            playSound("bad");
+            btn.classList.add("shake", "border-rose-400", "bg-rose-50", "dark:bg-rose-950/40");
+            setTimeout(() => btn.classList.remove("shake"), 400);
+            fb.className = "rounded-2xl p-4 border-2 border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 font-bold text-sm pop-in";
+            fb.textContent = "😕 Olmadı dostum! Giriş ve devam cümlesine dikkat ederek tekrar dene.";
+          }
+        });
+        optsBox.appendChild(btn);
+      });
+    }
+
+    function renderStoryCompletedCanvas() {
+      const task = STORY_TASKS[storyState.idx];
+      const canvas = document.getElementById("storyCanvas");
+      const middle = storyState.filledSentences.map(s => `<p class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-bold">✅ ${s}</p>`).join("");
+      canvas.innerHTML = `<p>${task.intro}</p>${middle}<p>${task.outro}</p>`;
+    }
+
+    document.getElementById("storyNextBtn").addEventListener("click", () => {
+      playSound("click");
+      storyState.idx = (storyState.idx + 1) % STORY_TASKS.length;
+      loadStoryTask();
+    });
+
+    // =====================================================
+    // 3. KELİME ZİNCİRİ (120 SANİYE, ÖNERİ BALONLARI KALDIRILDI)
+    // =====================================================
+    const chainState = {
+      timeLeft: 120,
+      ended: false,
+      p1: { score: 0, words: ["kalem"] },
+      p2: { score: 0, words: ["kitap"] }
+    };
+
+    function formatChainWord(word) {
+      if (!word) return "";
+      const upper = word.toLocaleUpperCase("tr-TR");
+      const body = upper.slice(0, -1);
+      const last = upper.slice(-1);
+      return `${body}<span class="text-amber-600 dark:text-amber-400 underline decoration-4">${last}</span>`;
+    }
+
+    function startChainGame() {
+      showView("chainView");
+      document.getElementById("chainP1Name").textContent = appState.p1Name;
+      document.getElementById("chainP2Name").textContent = appState.p2Name;
+      resetChainRound();
+    }
+
+    function resetChainRound() {
+      clearTimers();
+      chainState.timeLeft = 120;
+      chainState.ended = false;
+      chainState.p1 = { score: 0, words: ["kalem"] };
+      chainState.p2 = { score: 0, words: ["kitap"] };
+
+      document.getElementById("chainTimer").textContent = 120;
+      document.getElementById("chainWinnerBanner").classList.add("hidden");
+      document.getElementById("chainP1Msg").textContent = "";
+      document.getElementById("chainP2Msg").textContent = "";
+      renderChainPlayer(1);
+      renderChainPlayer(2);
+
+      appState.activeTimer = setInterval(() => {
+        chainState.timeLeft--;
+        document.getElementById("chainTimer").textContent = chainState.timeLeft;
+        if (chainState.timeLeft <= 0) {
+          clearTimers();
+          chainState.ended = true;
+          const banner = document.getElementById("chainWinnerBanner");
+          const txt = document.getElementById("chainWinnerText");
+          if (chainState.p1.score > chainState.p2.score) {
+            txt.textContent = `🏆 Süre Bitti! Kazanan: ${appState.p1Name} (${chainState.p1.score} puan)`;
+          } else if (chainState.p2.score > chainState.p1.score) {
+            txt.textContent = `🏆 Süre Bitti! Kazanan: ${appState.p2Name} (${chainState.p2.score} puan)`;
+          } else {
+            txt.textContent = `🤝 Süre Bitti! Berabere (${chainState.p1.score} - ${chainState.p2.score})`;
+          }
+          banner.classList.remove("hidden");
+          if (typeof confetti === "function") confetti({ particleCount: 70, spread: 60, origin: { y: 0.7 } });
+        }
+      }, 1000);
+    }
+
+    function renderChainPlayer(p) {
+      const pObj = p === 1 ? chainState.p1 : chainState.p2;
+      const lastWord = pObj.words[pObj.words.length - 1];
+
+      document.getElementById(`chainP${p}Score`).textContent = pObj.score;
+      document.getElementById(`chainP${p}Current`).innerHTML = formatChainWord(lastWord);
+
+      const histEl = document.getElementById(`chainP${p}History`);
+      histEl.innerHTML = pObj.words.map((w, idx) =>
+        `${idx > 0 ? '<span class="text-slate-400">→</span>' : ''}<span class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">${w}</span>`
+      ).join("");
+    }
+
+    function submitChainWord(p, rawWord) {
+      if (chainState.ended) return;
+      const pObj = p === 1 ? chainState.p1 : chainState.p2;
+      const lastWord = pObj.words[pObj.words.length - 1];
+      const needChar = trLower(lastWord.slice(-1));
+      const word = trLower(rawWord);
+      const msgEl = document.getElementById(`chainP${p}Msg`);
+
+      if (!word || word.length < 2) {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+        msgEl.textContent = "En az 2 harfli anlamlı bir kelime yazmalısın!";
+        return;
+      }
+      if (!word.startsWith(needChar)) {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+        msgEl.textContent = `😕 Olmadı dostum! "${needChar.toUpperCase("tr-TR")}" harfiyle başlamalı.`;
+        return;
+      }
+      if (pObj.words.includes(word)) {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-amber-600 dark:text-amber-400";
+        msgEl.textContent = `"${word}" kelimesini zaten kullandın!`;
+        return;
+      }
+
+      playSound("good");
+      pObj.words.push(word);
+      pObj.score += 10;
+      msgEl.className = "text-xs font-bold text-emerald-700 dark:text-emerald-400";
+      msgEl.textContent = `🌟 Süpersin! "${word}" zincire eklendi (+10 puan).`;
+      renderChainPlayer(p);
+    }
+
+    [1, 2].forEach(p => {
+      const inp = document.getElementById(`chainP${p}Input`);
+      document.getElementById(`chainP${p}Submit`).addEventListener("click", () => {
+        submitChainWord(p, inp.value);
+        inp.value = "";
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          submitChainWord(p, inp.value);
+          inp.value = "";
+        }
+      });
+    });
+
+    document.getElementById("chainResetBtn").addEventListener("click", () => {
+      playSound("click");
+      resetChainRound();
+    });
+    document.getElementById("chainRestartBtn").addEventListener("click", () => {
+      playSound("click");
+      resetChainRound();
+    });
+
+    // =====================================================
+    // 4. KELİME TAMAMLAMA (32 KELİME: 12 ESKİ + 20 YENİ)
+    // =====================================================
+    const COMPLETE_PUZZLES = [
+      { word: "KİTAP", meaning: "Okumak için bir araya getirilmiş basılı veya yazılı sayfalar bütünü.", hiddenIndices: [1, 3] },
+      { word: "ORMAN", meaning: "Ağaçlarla örtülü geniş doğal alan.", hiddenIndices: [1, 4] },
+      { word: "KÖPRÜ", meaning: "İki yakayı veya yolu birbirine bağlayan yapı.", hiddenIndices: [1, 3] },
+      { word: "MİSAFİR", meaning: "Bir eve veya yere kısa süreliğine konuk olarak gelen kimse.", hiddenIndices: [1, 4, 6] },
+      { word: "ŞEMSİYE", meaning: "Yağmurdan veya güneşten korunmak için kullanılan taşınabilir araç.", hiddenIndices: [1, 3, 5] },
+      { word: "BAYRAM", meaning: "Ulusal veya dinî bakımdan önemi olan, kutlanan özel gün.", hiddenIndices: [1, 4] },
+      { word: "PUSULA", meaning: "Yön bulmaya yarayan, manyetik ibreli araç.", hiddenIndices: [1, 3, 5] },
+      { word: "BİLGİN", meaning: "Bilimsel konularda çok bilgisi olan, araştırma yapan kimse.", hiddenIndices: [1, 4] },
+      { word: "DEFTER", meaning: "Yazı yazmak veya çizim yapmak için bir araya getirilmiş kâğıt yaprakları.", hiddenIndices: [1, 3, 5] },
+      { word: "GÜNEŞ", meaning: "Dünya'mızı ısıtan ve aydınlatan en yakın yıldız.", hiddenIndices: [1, 3] },
+      { word: "MEVSİM", meaning: "Yılın iklim özellikleri bakımından ayrılan dört bölümünden her biri.", hiddenIndices: [1, 4] },
+      { word: "DOSTLUK", meaning: "İki kişi arasındaki içten sevgi ve güvene dayalı bağ.", hiddenIndices: [1, 3, 5] },
+      // Eklenen 20 yeni kelime:
+      { word: "SABIR", meaning: "Acı, yoksulluk veya haksızlık karşısında ses çıkarmadan bekleme erdemi.", hiddenIndices: [1, 3] },
+      { word: "CESARET", meaning: "Güç veya tehlikeli bir işe girişirken kişinin kendinde bulduğu güven.", hiddenIndices: [1, 4, 6] },
+      { word: "KÜTÜPHANE", meaning: "Kitapların toplandığı, okuyucuların yararlanmasına sunulduğu yer.", hiddenIndices: [1, 4, 7] },
+      { word: "ÖĞRETMEN", meaning: "Mesleği bilgi öğretmek olan kimse.", hiddenIndices: [1, 4, 6] },
+      { word: "VATAN", meaning: "Üzerinde yaşadığımız, halkımızın yurdu olan ülke.", hiddenIndices: [1, 3] },
+      { word: "ADALET", meaning: "Hak ve hukuka uygunluk, hakkı gözetme.", hiddenIndices: [1, 3, 5] },
+      { word: "NEHİR", meaning: "Büyük akarsu, ırmak.", hiddenIndices: [1, 3] },
+      { word: "BULUT", meaning: "Gökyüzünde toplanan su buharı kümesi.", hiddenIndices: [1, 3] },
+      { word: "FİDAN", meaning: "Yeni yetişmekte olan genç ağaç.", hiddenIndices: [1, 3] },
+      { word: "SEVGİ", meaning: "İnsanı bir şeye veya bir kimseye karşı yakın ilgi göstermeye yönelten duygu.", hiddenIndices: [1, 4] },
+      { word: "MACERA", meaning: "Baştan geçen ilginç ve heyecanlı olay.", hiddenIndices: [1, 3, 5] },
+      { word: "TİYATRO", meaning: "Sahnede seyirciler önünde oynanmak için yazılmış eser ve bu sanat dalı.", hiddenIndices: [1, 4, 6] },
+      { word: "DENEY", meaning: "Bilimsel bir gerçeği göstermek için yapılan sınama.", hiddenIndices: [1, 3] },
+      { word: "HARİTA", meaning: "Yeryüzünün veya bir parçasının belirli bir ölçeğe göre çizilmiş durumu.", hiddenIndices: [1, 3, 5] },
+      { word: "YAZAR", meaning: "Kitap, hikâye veya makale yazan kimse.", hiddenIndices: [1, 3] },
+      { word: "ÖZGÜRLÜK", meaning: "Kısıtlanmadan, kendi iradesine göre hareket edebilme durumu.", hiddenIndices: [1, 4, 6] },
+      { word: "MERHAMET", meaning: "Bir kimsenin veya canlının acısına üzülüp yardım etme duygusu.", hiddenIndices: [1, 4, 7] },
+      { word: "YOLCULUK", meaning: "Bir yerden başka bir yere gitme işi, seyahat.", hiddenIndices: [1, 4, 6] },
+      { word: "KARDEŞ", meaning: "Aynı anne ve babadan doğmuş olan çocukların birbirine göre adı.", hiddenIndices: [1, 4] },
+      { word: "GÖKKUŞAĞI", meaning: "Yağmurdan sonra güneş ışınlarıyla gökyüzünde oluşan yedi renkli kemer.", hiddenIndices: [1, 4, 7] }
+    ];
+
+    const compState = {
+      p1Score: 0,
+      p2Score: 0,
+      p1Puzzle: null,
+      p2Puzzle: null,
+      p1Guess: [],
+      p2Guess: []
+    };
+
+    function startCompleteGame() {
+      showView("completeView");
+      document.getElementById("compP1Name").textContent = appState.p1Name;
+      document.getElementById("compP2Name").textContent = appState.p2Name;
+      compState.p1Score = 0;
+      compState.p2Score = 0;
+      loadCompleteForPlayer(1);
+      loadCompleteForPlayer(2);
+    }
+
+    function loadCompleteForPlayer(p) {
+      const puzzle = COMPLETE_PUZZLES[Math.floor(Math.random() * COMPLETE_PUZZLES.length)];
+      const chars = puzzle.word.split("");
+      const guess = chars.map((ch, idx) => puzzle.hiddenIndices.includes(idx) ? "" : ch);
+
+      if (p === 1) {
+        compState.p1Puzzle = puzzle;
+        compState.p1Guess = guess;
+      } else {
+        compState.p2Puzzle = puzzle;
+        compState.p2Guess = guess;
+      }
+
+      document.getElementById(`compP${p}Score`).textContent = p === 1 ? compState.p1Score : compState.p2Score;
+      document.getElementById(`compP${p}Meaning`).textContent = puzzle.meaning;
+      document.getElementById(`compP${p}Msg`).textContent = "";
+      document.getElementById(`compP${p}Input`).value = "";
+
+      renderCompleteMask(p);
+      renderCompleteLetters(p);
+    }
+
+    function renderCompleteMask(p) {
+      const guess = p === 1 ? compState.p1Guess : compState.p2Guess;
+      const maskEl = document.getElementById(`compP${p}Mask`);
+      maskEl.innerHTML = guess.map(ch =>
+        `<span class="w-8 h-10 sm:w-9 sm:h-11 rounded-xl border-2 ${ch ? "border-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200" : "border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-400"} flex items-center justify-center text-base sm:text-lg font-black">${ch || "_"}</span>`
+      ).join("");
+    }
+
+    function renderCompleteLetters(p) {
+      const puzzle = p === 1 ? compState.p1Puzzle : compState.p2Puzzle;
+      const needed = puzzle.hiddenIndices.map(i => puzzle.word[i]);
+      const extra = ["A", "E", "İ", "K", "L", "M", "R", "S", "T", "U"].filter(x => !needed.includes(x)).slice(0, 4);
+      const pool = [...needed, ...extra];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const box = document.getElementById(`compP${p}Letters`);
+      box.innerHTML = pool.map(ch =>
+        `<button type="button" class="clet-${p} w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-violet-50 dark:hover:bg-violet-950 font-extrabold text-sm text-slate-800 dark:text-slate-100 cursor-pointer">${ch}</button>`
+      ).join("");
+
+      box.querySelectorAll(`.clet-${p}`).forEach(btn => {
+        btn.addEventListener("click", () => {
+          const guess = p === 1 ? compState.p1Guess : compState.p2Guess;
+          const emptyIdx = guess.findIndex(x => x === "");
+          if (emptyIdx === -1) return;
+          const letter = btn.textContent;
+          const msgEl = document.getElementById(`compP${p}Msg`);
+
+          if (puzzle.word[emptyIdx] === letter) {
+            playSound("good");
+            guess[emptyIdx] = letter;
+            renderCompleteMask(p);
+            if (!guess.includes("")) {
+              finishCompletePuzzle(p);
+            } else {
+              msgEl.className = "text-xs font-bold text-emerald-700 dark:text-emerald-400 text-center";
+              msgEl.textContent = "Doğru harf! Devam et!";
+            }
+          } else {
+            playSound("bad");
+            msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400 text-center";
+            msgEl.textContent = `😕 Olmadı dostum! Sıradaki boşluk "${letter}" değil.`;
+          }
+        });
+      });
+    }
+
+    function submitCompleteWord(p, rawWord) {
+      const puzzle = p === 1 ? compState.p1Puzzle : compState.p2Puzzle;
+      const msgEl = document.getElementById(`compP${p}Msg`);
+      if (trLower(rawWord) === trLower(puzzle.word)) {
+        if (p === 1) compState.p1Guess = puzzle.word.split("");
+        else compState.p2Guess = puzzle.word.split("");
+        renderCompleteMask(p);
+        finishCompletePuzzle(p);
+      } else {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400 text-center";
+        msgEl.textContent = "😕 Olmadı dostum! Anlama ve harf sayısına tekrar bak.";
+      }
+    }
+
+    function finishCompletePuzzle(p) {
+      playSound("good");
+      if (p === 1) compState.p1Score += 15;
+      else compState.p2Score += 15;
+      document.getElementById(`compP${p}Score`).textContent = p === 1 ? compState.p1Score : compState.p2Score;
+      const msgEl = document.getElementById(`compP${p}Msg`);
+      msgEl.className = "text-xs font-bold text-emerald-700 dark:text-emerald-400 text-center";
+      msgEl.textContent = "🌟 Süpersin! Kelimeyi bildin (+15 puan). Yeni kelime geliyor...";
+      if (typeof confetti === "function") confetti({ particleCount: 35, spread: 45, origin: { y: 0.7 } });
+      setTimeout(() => loadCompleteForPlayer(p), 1100);
+    }
+
+    [1, 2].forEach(p => {
+      const inp = document.getElementById(`compP${p}Input`);
+      document.getElementById(`compP${p}Submit`).addEventListener("click", () => {
+        submitCompleteWord(p, inp.value);
+      });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitCompleteWord(p, inp.value);
+      });
+    });
+
+    document.getElementById("completeNextRoundBtn").addEventListener("click", () => {
+      playSound("click");
+      loadCompleteForPlayer(1);
+      loadCompleteForPlayer(2);
+    });
+  </script>
+</body>
+</html>

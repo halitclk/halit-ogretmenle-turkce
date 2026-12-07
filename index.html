@@ -285,9 +285,9 @@
                                 <i class="ph-bold ph-game-controller"></i>
                             </div>
                             <div>
-                                <h3 class="text-lg font-extrabold text-[#1A1815] dark:text-white group-hover:text-[#9A6F0F] transition-colors">Türkçe Oyunları</h3>
+                                <h3 class="text-lg font-extrabold text-[#1A1815] dark:text-white group-hover:text-[#9A6F0F] transition-colors">Türkçe Oyunları (4)</h3>
                                 <p class="text-xs text-[#6F6862] dark:text-slate-400 mt-1 leading-relaxed">
-                                    Genel anlamlı kelimeler, özet çıkarma hikâye oyunu ve deyim-atasözü boşluk doldurma macerası.
+                                    Genel anlamlı kelimeler, özet çıkarma, deyim-atasözü ve 2 kişilik Türkçe Oyun Meydanı!
                                 </p>
                             </div>
                         </div>
@@ -748,8 +748,8 @@
                     <p class="text-sm text-[#6F6862] dark:text-slate-400 mt-1">Türkçe dersi konularını eğlenceli kurgularla pekiştiren interaktif oyun alanı.</p>
                 </div>
 
-                <!-- 3 Oyun Seçici Kartı -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <!-- 4 Oyun Seçici Kartı -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <button onclick="switchGame('genel')" id="game-btn-genel" class="game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-[#C9962B] bg-[#FFFDF7] dark:bg-amber-950/40 shadow-md">
                         <div class="flex items-center justify-between mb-2">
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF3D6] dark:bg-amber-900/60 text-[#9A6F0F] dark:text-amber-300">5 ve 6. Sınıf</span>
@@ -781,6 +781,17 @@
                         </div>
                         <h4 class="font-extrabold text-sm sm:text-base text-[#1A1815] dark:text-white">🧩 Boşluğu Doldur: Deyim & Atasözü</h4>
                         <p class="text-xs text-[#6F6862] dark:text-slate-400 mt-1">Atasözleri ve deyimlerdeki eksik sözcükleri bulup anlamlarını pekiştirme.</p>
+                    </button>
+
+                    <button onclick="switchGame('meydan')" id="game-btn-meydan" class="game-select-btn text-left p-5 rounded-2xl border-2 transition-all duration-300 border-[#E4DED2] dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-[#C9962B]">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300">5. Sınıf • 4'ü 1 Arada</span>
+                            <span class="game-status-label text-xs font-bold text-[#6F6862] dark:text-slate-400 flex items-center gap-1">
+                                <i class="ph-bold ph-arrow-circle-right text-base"></i> Oynamak İçin Seç
+                            </span>
+                        </div>
+                        <h4 class="font-extrabold text-sm sm:text-base text-[#1A1815] dark:text-white">🏆 Türkçe Oyun Meydanı</h4>
+                        <p class="text-xs text-[#6F6862] dark:text-slate-400 mt-1">Kelime Avcıları, Hikâye Tamamlama, Kelime Zinciri ve Kelime Tamamlama (2 Kişilik).</p>
                     </button>
                 </div>
 
@@ -1305,6 +1316,6 @@
     </script>
 
     <!-- Ana Uygulama Betiği -->
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=7"></script>
 </body>
 </html>
