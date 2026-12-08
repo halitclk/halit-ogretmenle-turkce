@@ -379,7 +379,12 @@
           <div id="chainP1Msg" class="text-xs font-bold min-h-[20px]"></div>
 
           <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 max-h-40 overflow-y-auto">
-            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Zincir Halkaları:</div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Zincir Halkaları:</span>
+              <button id="chainP1ObjectBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 hover:bg-rose-200 dark:hover:bg-rose-800/60 text-rose-800 dark:text-rose-200 text-[11px] font-extrabold transition cursor-pointer">
+                🚫 İtiraz Et (Son Kelimeyi Sil)
+              </button>
+            </div>
             <div id="chainP1History" class="flex flex-wrap items-center gap-1.5 text-xs font-bold"></div>
           </div>
         </div>
@@ -406,7 +411,12 @@
           <div id="chainP2Msg" class="text-xs font-bold min-h-[20px]"></div>
 
           <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3 max-h-40 overflow-y-auto">
-            <div class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5">Zincir Halkaları:</div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Zincir Halkaları:</span>
+              <button id="chainP2ObjectBtn" type="button" class="hidden px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/50 hover:bg-rose-200 dark:hover:bg-rose-800/60 text-rose-800 dark:text-rose-200 text-[11px] font-extrabold transition cursor-pointer">
+                🚫 İtiraz Et (Son Kelimeyi Sil)
+              </button>
+            </div>
             <div id="chainP2History" class="flex flex-wrap items-center gap-1.5 text-xs font-bold"></div>
           </div>
         </div>
@@ -1232,7 +1242,78 @@
       histEl.innerHTML = pObj.words.map((w, idx) =>
         `${idx > 0 ? '<span class="text-slate-400">→</span>' : ''}<span class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">${w}</span>`
       ).join("");
+
+      const objBtn = document.getElementById(`chainP${p}ObjectBtn`);
+      if (objBtn) {
+        objBtn.classList.toggle("hidden", pObj.words.length <= 1 || chainState.ended);
+      }
     }
+
+    // 5. Sınıf Seviyesine Uygun Kapsamlı Türkçe Kelime Sözlüğü
+    const CHAIN_VALID_WORDS = new Set([
+      // A
+      "abajur","abla","acele","acı","açık","ada","adalet","adam","adres","ağaç","ağustos","aile","akıl","akşam","alan","alçak","alev","alışveriş","altın","amaç","amca","an","ana","anahtar","anlam","anne","antika","araba","araç","aralık","arı","arkadaş","armut","arpa","arsa","aslan","asker","aşağı","aşçı","at","ata","ataş","ateş","atlet","atlas","av","avlu","ay","ayak","ayakkabı","aydın","ayı","ayna","ayran","ayva","azim",
+      // B
+      "baba","baca","badem","bagaj","bağ","bahar","bahçe","bakır","bakkal","bal","balık","balkon","balon","banka","banyo","bardak","barış","basamak","baş","başarı","başkan","başkent","batı","bavul","bayrak","bayram","bebek","beceri","beden","bekçi","bel","belediye","belge","benek","berber","bere","besin","beşik","beyaz","beyin","bıçak","biber","bilet","bilgi","bilgin","bilim","bina","birlik","bisiklet","bisküvi","bitki","bluz","bodrum","boğa","boğaz","boks","bol","bomba","boncuk","borç","boru","boya","boyun","bozkır","böbrek","böcek","bölge","börek","buğday","buket","bulut","burun","buz","bülbül","bütçe","büyük",
+      // C - Ç
+      "cadde","cam","cami","can","canlı","ceket","cevap","ceviz","ceza","cilt","cömert","cuma","cumartesi","cümle","cüce",
+      "çaba","çadır","çağ","çakıl","çalı","çalışkan","çam","çamur","çan","çanta","çapa","çare","çarşamba","çarşı","çatal","çatı","çay","çaydanlık","çekiç","çekirge","çelik","çember","çeşit","çeşme","çevre","çeyrek","çiçek","çift","çiftçi","çilek","çimen","çinar","çınar","çizgi","çizim","çizme","çoban","çocuk","çoğul","çorap","çorba","çöl","çözüm","çubuk","çukur","çuval",
+      // D
+      "dağ","daire","dakika","dal","dalga","dam","damar","damla","dana","dans","dava","davul","dayı","dede","defter","değer","değişim","delik","delil","demir","demlik","deney","deniz","denge","dere","derece","dergi","deri","ders","derslik","destan","deste","deve","devlet","dış","dik","diken","dikkat","dil","dilim","din","dinlenme","diploma","dirsek","diş","dizi","doğa","doğu","doğru","doktor","dokuma","dolap","dolu","domates","donanım","dost","dostluk","dosya","doyum","döküm","dönem","dönüş","dört","dudak","duvar","duygu","duyu","dünya","dürbün","dürüst","düş","düşünce","düzen","düzine",
+      // E
+      "ebeveyn","ebru","eczane","edebiyat","eflatun","eğitim","eğlence","ekim","ekip","ekmek","ekran","ekşi","el","elbise","eldiven","elektrik","elma","elmas","emek","emir","emlak","emniyet","en","endişe","enerji","engel","enstrüman","erik","erkek","erken","eski","esnaf","eşek","eşik","eşya","et","etek","etki","etkinlik","ev","evlat","evren","eylül",
+      // F
+      "fabrika","fakat","fakir","fanus","faraş","fare","fark","fasulye","fatura","fayda","fener","fermuar","fırat","fırça","fırın","fırtına","fıstık","fidan","fikir","fil","fildişi","film","fincan","fiyat","fizik","flüt","forma","formül","fosil","fotoğraf","fuar","futbol",
+      // G
+      "galeri","gar","garaj","gazete","gazoz","gece","geçit","gelenek","gelir","gemi","genç","geniş","gerçek","geyik","gezi","gezegen","gıda","gider","gitar","giysi","göç","göçmen","göğüs","gök","gökkuşağı","gökyüzü","göl","gölge","gömlek","gönül","görev","görgü","gösteri","gövde","göz","gözlem","gözlük","gri","grup","gurur","gübre","güç","gül","gülümseme","gümüş","gün","günah","gündüz","güneş","güney","günlük","gürültü","güven","güvercin","güz","güzel",
+      // H
+      "haber","hacim","hafta","hak","hakem","hal","hala","halı","halk","halka","hamur","han","hane","harita","harf","hasat","hasta","hastane","hata","hatıra","hava","havalimanı","havlu","havuç","havuz","hayal","hayat","hayvan","hazine","haziran","hece","hediye","hekim","helikopter","hemşire","hesap","heyecan","heykel","hız","hikâye","his","hizmet","hobi","horoz","hortum","hoşgörü","hukuk","hurma","huzur","hücre","hükümet","hüzün",
+      // I - İ
+      "ılık","ırmak","ısı","ısırgan","ışık","ızgara",
+      "ibadet","icat","içecek","içerik","idare","ifade","iğne","ihracat","ihtiyaç","ikiz","iklim","ilaç","ileti","iletişim","ilgi","ilham","ilik","ilim","ilkbahar","ilke","imza","inanç","ince","incir","indirim","inek","insan","internet","ip","ipek","irade","isim","iskele","ispanak","ıspanak","istasyon","istek","iş","işaret","işçi","işlem","itfaiye","ithalat","iyilik","iyimser","iz","izin",
+      // J
+      "jandarma","japonya","jel","jest","jilet","jimnastik","judo","jüri",
+      // K
+      "kabak","kabuk","kabul","kader","kadın","kafe","kafes","kâğıt","kahkaha","kahraman","kahvaltı","kahve","kahverengi","kaktüs","kalabalık","kalça","kale","kalem","kalemlik","kalfa","kalıp","kalite","kalkan","kalp","kamera","kamp","kampanya","kamyon","kamyonet","kan","kanal","kanat","kandil","kanepe","kanıt","kantin","kanun","kapak","kapı","kaplan","kapsam","kaptan","kar","kara","karaciğer","karakter","karakol","karanfil","karanlık","karar","kardeş","kare","kargo","karın","karınca","karma","karne","karpuz","kart","kartal","kartpostal","kas","kasaba","kasap","kasım","kasırga","kask","kaş","kaşık","kat","katı","katkı","kavak","kaval","kavga","kavanoz","kavram","kavşak","kavun","kaya","kayak","kayısı","kayık","kaymak","kaynak","kaza","kazak","kazan","kazı","keçi","keder","kedi","kefil","kek","kekik","kelebek","kelime","kemal","keman","kemer","kemik","kenar","kendi","kent","kepçe","kerem","kereviz","keser","kesir","keşif","keyif","kıl","kılıç","kır","kırağı","kırık","kırmızı","kısa","kıskanç","kış","kıta","kıyı","kız","kibrit","kil","kiler","kilim","kilise","kilit","kimlik","kimya","kira","kiraz","kirpi","kirpik","kişi","kişilik","kitap","kitaplık","klima","klinik","koca","koku","kol","kolay","koltuk","kolye","komedi","komşu","komutan","konak","koni","konser","konu","konuk","konut","kopya","korku","koridor","koro","koruma","kostüm","koşu","kova","kovan","koyun","koza","köfte","kök","kömür","köpek","köprü","köpük","körfez","köşe","köy","kral","kredi","krem","kupa","kural","kuraklık","kurban","kurdele","kuru","kurum","kuruyemiş","kuş","kuşak","kutu","kutlama","kutup","kuvvet","kuyruk","kuyu","kuzey","kuzu","küçük","kül","kültür","kümes","küp","küpe","küre","kürek","kütüphane",
+      // L
+      "laboratuvar","lacivert","lahana","lale","lamba","lastik","lavabo","leke","lezzet","lider","lif","lig","liman","limon","limonata","lira","lisan","lisans","liste","lokanta","lokma","lokum","lunapark","lüks",
+      // M
+      "maç","madalya","madde","maden","mağara","mağaza","mahalle","makale","makarna","makas","makbuz","makine","makyaj","mal","maliyet","mandalina","mantar","mantık","marangoz","market","mart","martı","marul","masa","masal","maske","mat","matematik","mavi","maydanoz","mayıs","maymun","mecbur","meclis","medya","mektup","melek","memeli","memleket","memur","mendil","menekşe","merak","merdiven","merhamet","merkez","mermer","mesafe","mesaj","meslek","meşe","meşgul","metre","metro","mevsim","meydan","meyve","mezar","mısır","mide","mikroskop","miktar","millet","mimar","mimarlık","minibüs","minik","miras","misafir","misket","mizaç","mizah","mobilya","moda","mola","mont","mor","motor","mucit","muhtar","mum","mutfak","mutlu","mutluluk","muz","müdür","müfredat","mühendis","müjde","müze","müzik",
+      // N
+      "nafaka","nakış","nakit","nal","nane","nar","nasıl","nazar","nazik","neden","nefes","nefret","nehir","nem","neşe","ney","nişan","niyet","nokta","nohut","normal","not","nota","nöbet","nüfus",
+      // O - Ö
+      "obje","ocak","oda","odak","odun","oğul","ok","okul","okuma","okur","okyanus","olay","olgu","olta","omuz","onarım","onur","opera","ordu","organ","orman","orta","ortak","ot","otçul","otel","otobüs","otoyol","oturma","ova","oy","oyun","oyuncak","oyuncu","ozan",
+      "öbek","ödev","ödül","öfke","öğle","öğrenci","öğretmen","öğün","ölçek","ölçü","ömür","ön","önem","öneri","önlük","ördek","örnek","örtü","örümcek","öykü","öz","özel","özen","özet","özgür","özgürlük","özlem","özür",
+      // P
+      "paket","palmiye","palto","pamuk","pancar","panjur","pano","pantolon","papatya","papaz","para","parça","park","parlak","parmak","parti","pasta","pastane","patates","paten","pati","patlıcan","pazar","pazarlık","pazartesi","peçete","pencere","pençe","perde","perşembe","peygamber","peynir","pınar","pide","pil","pilav","pilot","pipet","pirinç","piyano","piyasa","plan","plaj","plastik","plato","poğaça","polen","polis","pompa","portakal","posta","postane","puan","pudra","pul","pusula","pürüz",
+      // R
+      "radyo","raf","rahat","rakam","raket","ramazan","rapor","reçel","reçete","rehber","reklam","renk","resim","ressam","restoran","rıhtım","rica","ritim","robot","rol","roman","rota","röportaj","ruh","ruhsat","rüzgâr",
+      // S - Ş
+      "saat","sabah","sabır","sabun","saç","sadaka","sadakat","sade","sağ","sağanak","sağlık","saha","sahil","sahne","sakal","sakin","saklambaç","saksı","salata","salatalık","salça","salı","salıncak","salon","salyangoz","saman","samimi","sanat","sanatçı","sanayi","sandal","sandalye","sandık","sandviç","saniye","sap","sarı","sarımsak","sarmaşık","satıcı","satır","satış","satranç","savcı","sayfa","saygı","sayı","sayım","saz","sebep","sebze","seçim","sedir","sefer","sehpa","seksek","sel","selam","semer","semt","senet","sentetik","sepet","serçe","sergi","serin","sert","sertifika","serüven","ses","sessiz","sevgi","sevinç","seyirci","sezon","sıcak","sıcaklık","sıkıntı","sınav","sınıf","sır","sıra","sırt","sıvı","sızı","sigorta","silgi","silindir","simge","simit","sincap","sinema","sinir","sipariş","sis","sistem","site","siyah","soba","sofra","soğan","soğuk","sohbet","sokak","sol","solucan","soluk","somut","son","sonbahar","sonuç","sopa","sorgu","soru","sorumlu","sorun","sosyal","soyut","söğüt","söylem","söz","sözcük","sözleşme","sözlük","spor","sporcu","stadyum","stres","su","suç","sultan","sunum","surat","susuz","susuzluk","sükût","süper","süpürge","sürahi","süre","sürü","sürücü","sürüngen","süs","süt","sütun",
+      "şafak","şahin","şair","şaka","şal","şampiyon","şans","şapka","şarkı","şaşkın","şebeke","şeftali","şehir","şehit","şeker","şekil","şelale","şemsiye","şenlik","şeref","şerit","şey","şifa","şiir","şimdi","şimşek","şirin","şişe","şoför","şort","şölen","şubat","şube","şüphe",
+      // T
+      "tabak","taban","tabiat","tablo","tacir","taç","tahıl","tahta","takım","takip","takı","taksi","takvim","talep","talih","tamir","tane","tanık","tanım","tanıtım","tanrı","tapınak","taraf","tarak","tarım","tarih","tarla","tasarım","tasarruf","tasma","taş","taşıt","tat","tatil","tatlı","tava","tavan","tavır","tavşan","tavuk","tayfun","taze","tebeşir","tebrik","tecavüz","tecrübe","tedavi","tehlike","tek","tekerlek","tekne","teknoloji","tekrar","tel","telefon","teleskop","telgraf","telif","temas","tembel","temel","temiz","temizlik","temmuz","ten","tencere","teneffüs","tenis","teori","tepe","tepsi","teras","terazi","terbiye","tercih","tereyağı","terlik","terminal","termometre","terzi","tespit","test","testere","teşekkür","teyze","tez","tezgâh","tığ","tırnak","tırtıl","ticaret","tilki","timsah","tişört","tiyatro","tohum","toka","tokluk","tomurcuk","ton","top","topaç","toplam","toplum","toprak","topuk","torba","tornavida","torun","toz","tören","trafik","traktör","tramvay","tren","tur","turizm","turnuva","turuncu","turkuaz","tuş","tutkal","tutum","tuvalet","tuz","tüccar","tüketim","tünel","tür","türkü","tüy",
+      // U - Ü
+      "uçak","uçurtma","ufuk","uğur","ulaşım","ulus","umut","un","unutkan","usta","utangaç","uyarı","uygar","uygulama","uyku","uyum","uzak","uzay","uzman","uzun","uzunluk",
+      "ücret","üçgen","ülke","ümit","ün","ünite","üniversite","ünlü","üretim","üstat","üst","ütü","üye","üzüm","üzüntü",
+      // V
+      "vadi","vakit","valiz","vapur","varlık","vatan","vatandaş","vazo","veda","vefa","veli","vergi","veri","verim","vestiyer","vıcık","vicdan","vida","vişne","voleybol","vücut",
+      // Y
+      "yabancı","yağ","yağış","yağmur","yaka","yakın","yakıt","yalan","yalnız","yamaç","yan","yanak","yanardağ","yangın","yanıt","yapay","yapboz","yapı","yapıştırıcı","yaprak","yara","yarar","yaratık","yardım","yargı","yarım","yarımada","yarın","yarış","yas","yasa","yasak","yastık","yaş","yaşam","yaşlı","yatak","yatay","yavru","yay","yaygın","yayla","yaz","yazar","yazı","yazılım","yedek","yeğen","yelek","yemek","yemin","yeni","yenilik","yer","yerel","yeşil","yetenek","yetişkin","yıkama","yıl","yılan","yıldırım","yıldız","yıllık","yırtıcı","yiyecek","yoğun","yoğurt","yok","yol","yolcu","yolculuk","yorgan","yorgun","yorgunluk","yorum","yosun","yön","yönetim","yöntem","yufka","yukarı","yumruk","yumru","yumurta","yumuşak","yurt","yuva","yük","yükseklik","yün","yürek","yürüyüş","yüz","yüzde","yüzgeç","yüzme","yüzük","yüzyıl",
+      // Z
+      "zafer","zaman","zar","zarar","zarf","zayıf","zekâ","zeki","zemin","zengin","zeytin","zihin","zil","zincir","zirve","ziyaret","zor","zorluk","zurna","zürafa",
+      // Yaygın kısa ve günlük Türkçe sözcükler
+      "mis","pis","sis","his","diz","biz","siz","tiz","yüz","göz","söz","köz","tuz","buz","muz","kız","hız","yaz","kaz","naz","saz","az","öz",
+      "at","et","it","ot","ak","ek","ok","al","el","il","ol","an","en","in","on","ön","un","ün","ar","er","ir","or","ör","ur",
+      "as","es","is","aş","eş","iş","uş","ay","ey","oy","uy","üç","beş","alt","üst","iç","dış","sağ","sol","tek","çift","boş","hoş","loş",
+      "kuş","tuş","duş","diş","fiş","şiş","kek","pek","sel","yel","tel","kel","bel","nem","yem","cam","dam","zam","tam","ram","nam",
+      "şah","dal","bal","sal","mal","hal","kal","şal","fal","nal","çöp","göç","koç","maç","taç","saç","haç","ilaç","aç","kaş","taş","yaş",
+      "baş","kış","kuş","düş","güş","gül","kül","tül","bül","çöl","göl","döl","yol","kol","bol","rol","sol","tol","mor","kor","zor","tor",
+      "sor","yor","kar","dar","var","yar","zar","nar","sar","far","gar","har","bar","jar","yer","ter","ser","ver","der","ger","fer","per",
+      "kir","bir","sir","pir","lir","tir","gir","çir","kır","sır","tır","fır","pır","kur","dur","tur","vur","sur","nur","bur","gür","kür",
+      "tür","sür","dür","yür","hür","bür","çay","yay","pay","say","bay","ray","tay","kay","may","vay","nay","zay","bey","ney","şey","hey",
+      "koy","soy","boy","toy","oy","duy","suy","tuy","kuy","buy","huy","uy","tüy","büy","süy","küy","çiğ","iğ","çığ","tığ","sığ","yığ"
+    ]);
 
     function submitChainWord(p, rawWord) {
       if (chainState.ended) return;
@@ -1245,7 +1326,7 @@
       if (!word || word.length < 2) {
         playSound("bad");
         msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
-        msgEl.textContent = "En az 2 harfli anlamlı bir kelime yazmalısın!";
+        msgEl.textContent = "En az 2 harfli anlamlı bir Türkçe kelime yazmalısın!";
         return;
       }
       if (!word.startsWith(needChar)) {
@@ -1258,6 +1339,23 @@
         playSound("bad");
         msgEl.className = "text-xs font-bold text-amber-600 dark:text-amber-400";
         msgEl.textContent = `"${word}" kelimesini zaten kullandın!`;
+        return;
+      }
+      const BLOCKED_FRAGMENTS = new Set(["şim","miş","mış","muş","müş","mı","mi","mu","mü","ii","aa","ee","oo","uu","öö","üü","ıı"]);
+      const hasVowel = /[aeıioöuü]/.test(word);
+      const hasConsonant = /[bcçdfgğhjklmnprsştvyz]/.test(word);
+      const hasDoubleVowel = /([aeıioöuü])\1/.test(word);
+
+      if (BLOCKED_FRAGMENTS.has(word) || !hasVowel || !hasConsonant || hasDoubleVowel) {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+        msgEl.textContent = `😕 Olmadı dostum! "${word}" anlamlı bir Türkçe kelime değil.`;
+        return;
+      }
+      if (word.endsWith("ğ")) {
+        playSound("bad");
+        msgEl.className = "text-xs font-bold text-amber-600 dark:text-amber-400";
+        msgEl.textContent = `Türkçede "Ğ" ile başlayan kelime olmadığı için başka bir kelime dene!`;
         return;
       }
 
@@ -1282,6 +1380,22 @@
         }
       });
     });
+
+    function objectLastChainWord(p) {
+      if (chainState.ended) return;
+      const pObj = p === 1 ? chainState.p1 : chainState.p2;
+      if (pObj.words.length <= 1) return;
+      const removed = pObj.words.pop();
+      pObj.score = Math.max(0, pObj.score - 10);
+      playSound("bad");
+      const msgEl = document.getElementById(`chainP${p}Msg`);
+      msgEl.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+      msgEl.textContent = `🚫 İtiraz edildi! "${removed}" silindi (-10 puan).`;
+      renderChainPlayer(p);
+    }
+
+    document.getElementById("chainP1ObjectBtn").addEventListener("click", () => objectLastChainWord(1));
+    document.getElementById("chainP2ObjectBtn").addEventListener("click", () => objectLastChainWord(2));
 
     document.getElementById("chainResetBtn").addEventListener("click", () => {
       playSound("click");
