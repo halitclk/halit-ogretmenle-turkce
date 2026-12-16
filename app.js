@@ -150,7 +150,8 @@ const siteSearchIndex = [
     { type: "Türkçe Oyunu", icon: "🏹", title: "LGS Fiilimsi Avı", keywords: "oyun fiilimsi eylemsi isim fiil sıfat fiil zarf fiil 8. sınıf lgs", action: () => { switchGame('fiilimsi'); scrollToSection('oyunlar'); } },
 
     // Dijital Araçlar & Portallar
-    { type: "Performans Paneli", icon: "📊", title: "LGS Deneme ve Soru Takip Kontrol Paneli (Şifreli)", keywords: "lgs kontrol paneli deneme net puan soru takip grafik şifreli öğrenci öğretmen", action: () => { window.location.href = 'lgs-kontrol-paneli.html'; } },
+    { type: "Gelişim Paneli", icon: "🚀", title: "5–7. Sınıf Gelişim ve Başarı Kontrol Paneli (Şifreli)", keywords: "5 6 7 sınıf kontrol paneli yazılı tarama görevler konu takibi şifreli öğrenci öğretmen", action: () => { window.location.href = 'ortaokul-kontrol-paneli.html'; } },
+    { type: "Performans Paneli", icon: "📊", title: "LGS Deneme ve Soru Takip Kontrol Paneli (Şifreli)", keywords: "lgs 8. sınıf kontrol paneli deneme net puan soru takip grafik şifreli öğrenci öğretmen", action: () => { window.location.href = 'lgs-kontrol-paneli.html'; } },
     { type: "Akıllı Tahta Aracı", icon: "📲", title: "Tahtaya At (Telefondan Fotoğraf, PDF, Video Gönder)", keywords: "tahtaya at qr fotoğraf pdf video akıllı tahta telefon", action: () => { window.location.href = 'tahtaya-at.html'; } },
     { type: "Okuma Portalı", icon: "📚", title: "Okuma Yolculuğum (Öğrenci & Öğretmen Takip)", keywords: "okuma yolculuğum kitap rafı rozet takip hedef", action: () => scrollToSection('okuma-yolculugum') },
     { type: "Sınıf Aracı", icon: "🎯", title: "Rastgele Öğrenci Seçici (Sözlü & Tahta Çarkı)", keywords: "rastgele öğrenci seçici çark kura sınıf araçları", action: () => openClassTool('picker') },
