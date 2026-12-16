@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LGS Fiilimsi Avı</title>
+    <!-- Tailwind CSS Yüklemesi -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .container-card {
+            max-width: 900px;
+            min-height: 600px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .correct-answer {
+            background-color: #4ade80 !important; /* Tailwind green-400 */
+            color: white !important;
+            animation: pulse-green 0.5s 3;
+        }
+        .incorrect-answer {
+            background-color: #f87171 !important; /* Tailwind red-400 */
+            color: white !important;
+            animation: shake 0.5s;
+        }
+        @keyframes pulse-green {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+        /* Kalınlaştırılmış fiilimsi için stil */
+        .verbal-highlight {
+            font-weight: 800;
+            color: #0369a1; /* Tailwind sky-700 */
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div id="game-container" class="container-card bg-white w-full rounded-2xl p-6 md:p-10">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-blue-800 tracking-tight">
+                LGS Fiilimsi Avı 🎯
+            </h1>
+            <p class="text-gray-500 mt-2 text-lg">Hangi fiilimsi türü olduğunu bul ve puanları topla!</p>
+        </header>
+
+        <!-- Oyun Alanı -->
+        <div id="quiz-area">
+            <!-- Soru ve Puan Durumu -->
+            <div class="flex justify-between items-center mb-6 border-b pb-4">
+                <p class="text-2xl font-bold text-gray-700">
+                    Soru: <span id="question-number">1</span> / <span id="total-questions"></span>
+                </p>
+                <div class="flex items-center bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.519 4.674c.3.921-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.519-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.381-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                    </svg>
+                    Puan: <span id="score">0</span>
+                </div>
+            </div>
+            
+            <!-- Cümle Alanı -->
+            <div class="text-center mb-8 bg-indigo-50 p-6 rounded-xl border-2 border-indigo-200">
+                <p id="sentence-text" class="text-3xl text-gray-800 font-semibold leading-relaxed">
+                    <!-- Cümle buraya yüklenecek -->
+                </p>
+            </div>
+
+            <!-- Cevap Butonları -->
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Butonlar JS ile yüklenecek -->
+            </div>
+
+            <!-- Geri Bildirim ve İlerleme -->
+            <div id="feedback-area" class="mt-8 pt-4 border-t-2">
+                <div id="feedback-message" class="text-center text-xl font-bold mb-4 min-h-[30px]">
+                    <!-- Geri bildirim mesajı buraya gelecek -->
+                </div>
+
+                <!-- ✨ Gemini API ile Desteklenen Detaylı Açıklama Alanı -->
+                <div id="gemini-explanation-container" class="mb-4 hidden">
+                    <button id="gemini-button" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md hover:shadow-lg">
+                        ✨ Detaylı Öğretmen Açıklaması
+                    </button>
+                    <p id="gemini-loading" class="text-center text-indigo-500 mt-2 hidden font-semibold">
+                        Gemini, LGS formatında açıklama hazırlıyor...
+                    </p>
+                    <div id="gemini-result" class="mt-3 p-4 bg-indigo-50 rounded-lg text-gray-700 text-base border border-indigo-200 hidden whitespace-pre-wrap">
+                        <!-- Gemini'dan gelen detaylı açıklama buraya gelecek -->
+                    </div>
+                </div>
+
+                <button id="next-button" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md hover:shadow-lg disabled:opacity-50" disabled>
+                    Sonraki Soru
+                </button>
+            </div>
+        </div>
+        
+        <!-- Sonuç Ekranı -->
+        <div id="results-area" class="hidden text-center p-10">
+            <h2 class="text-4xl font-extrabold text-green-700 mb-4">Oyun Bitti! 🏆</h2>
+            <p class="text-2xl text-gray-700 mb-6">Toplam Puanın: <span id="final-score" class="text-5xl font-extrabold text-blue-500"></span></p>
+            <p id="result-message" class="text-xl text-gray-600 mb-8"></p>
+            <button id="restart-button" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-xl transition duration-200 shadow-xl">
+                Yeniden Başla
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // LGS seviyesine uygun fiilimsi örnekleri
+        const questions = [
+            {
+                sentence: "Onun bu **gülüşü** hepimizi neşelendirdi.",
+                verbal: "gülüşü",
+                correctAnswer: "İsim-Fiil",
+                explanation: "'Gülmek' eylemine gelen '-ış' eki, eylemi isim yapmıştır (MA-IŞ-MAK).",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"]
+            },
+            {
+                sentence: "Hava kararır **kararmaz** yola çıktık.",
+                verbal: "kararmaz",
+                correctAnswer: "Zarf-Fiil",
+                explanation: "'Kararır... kararmaz' yapısı (r...mez) eyleme zaman anlamı katmıştır, zarf-fiildir.",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"]
+            },
+            {
+                sentence: "Bu, herkesin **tanıdık** bir durumudur.",
+                verbal: "tanıdık",
+                correctAnswer: "Sıfat-Fiil",
+                explanation: "'Tanımak' eylemine gelen '-dık' eki, kendisinden sonraki ismi nitelemiştir (AN-ASI-MEZ-AR-DİK-ECEK-MİŞ).",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"]
+            },
+            {
+                sentence: "Ders çalışırken **uyuyakaldı**.",
+                verbal: "uyuyakaldı",
+                correctAnswer: "Hiçbiri", // Dikkat: Bu, kural dışı bir soru. Aslında birleşik fiil, fiilimsi değil.
+                explanation: "'Uyuyakaldı' birleşik bir fiildir. Fiilimsi eki almamıştır.",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil", "Hiçbiri"]
+            },
+            {
+                sentence: "Kapıyı çalıp **gitmesi** beni şaşırttı.",
+                verbal: "gitmesi",
+                correctAnswer: "İsim-Fiil",
+                explanation: "'-me' eki isim-fiil ekidir. Olumsuzluk ekiyle karıştırılmamalıdır.",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"]
+            },
+            {
+                sentence: "Yolda **koşarak** ilerliyordu.",
+                verbal: "koşarak",
+                correctAnswer: "Zarf-Fiil",
+                explanation: "'-arak' eki eyleme durum (nasıl?) anlamı katmıştır, zarf-fiildir.",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"]
+            },
+            {
+                sentence: "Çözülecek **sorunları** masaya yatırdık.",
+                verbal: "Çözülecek",
+                correctAnswer: "Sıfat-Fiil",
+                explanation: "'-ecek' eki kendisinden sonraki ismi nitelemiştir. Zaman ekiyle karıştırılmamalıdır.",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"]
+            },
+            {
+                sentence: "**Geldikçe** daha çok sevdi bu şehri.",
+                verbal: "Geldikçe",
+                correctAnswer: "Zarf-Fiil",
+                explanation: "'-dıkça' eki eyleme süreklilik anlamı katmıştır, zarf-fiildir.",
+                options: ["İsim-Fiil", "Sıfat-Fiil", "Zarf-Fiil"]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const questionNumberElement = document.getElementById('question-number');
+        const scoreElement = document.getElementById('score');
+        const sentenceTextElement = document.getElementById('sentence-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const nextButton = document.getElementById('next-button');
+        const quizArea = document.getElementById('quiz-area');
+        const resultsArea = document.getElementById('results-area');
+        const finalScoreElement = document.getElementById('final-score');
+        const resultMessage = document.getElementById('result-message');
+        const restartButton = document.getElementById('restart-button');
+        
+        // ✨ Yeni Gemini API Elementleri
+        const geminiContainer = document.getElementById('gemini-explanation-container');
+        const geminiButton = document.getElementById('gemini-button');
+        const geminiLoading = document.getElementById('gemini-loading');
+        const geminiResult = document.getElementById('gemini-result');
+        const apiKey = ""; // Canvas runtime tarafından sağlanacak
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        // Utility: Üstel geri çekilme (Exponential Backoff) ile API çağrısı
+        async function exponentialBackoffFetch(url, options, maxRetries = 5) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status !== 429) { // 429: Too Many Requests
+                        return response;
+                    }
+                    // Eğer 429 gelirse, bekle ve tekrar dene
+                } catch (error) {
+                    console.error("Fetch hatası:", error);
+                }
+                const delay = Math.pow(2, i) * 1000 + Math.random() * 1000;
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+            throw new Error("API çağrısı, maksimum deneme sayısından sonra başarısız oldu.");
+        }
+
+        // Toplam soru sayısını ayarla
+        totalQuestionsElement.textContent = questions.length;
+
+        // Oyunun başlangıç/yeniden başlama fonksiyonu
+        function initializeGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            isAnswered = false;
+            scoreElement.textContent = score;
+            quizArea.classList.remove('hidden');
+            resultsArea.classList.add('hidden');
+            loadQuestion();
+        }
+
+        // Soruyu yükleme ve arayüzü güncelleme
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showResults();
+                return;
+            }
+
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // UI'ı sıfırla
+            isAnswered = false;
+            nextButton.disabled = true;
+            feedbackMessage.textContent = '';
+            questionNumberElement.textContent = currentQuestionIndex + 1;
+            optionsContainer.innerHTML = '';
+            geminiContainer.classList.add('hidden'); // Gemini alanını gizle
+            geminiResult.classList.add('hidden');
+            geminiResult.textContent = '';
+            geminiButton.disabled = false;
+
+            
+            // Cümleyi fiilimsiyi kalınlaştırarak göster
+            const highlightedSentence = currentQuestion.sentence.replace(
+                currentQuestion.verbal, 
+                `<span class="verbal-highlight">${currentQuestion.verbal}</span>`
+            );
+            sentenceTextElement.innerHTML = highlightedSentence;
+            
+            // Cevap seçeneklerini oluştur
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.className = 'option-button bg-white text-gray-800 border-2 border-indigo-400 hover:bg-indigo-100 font-bold py-4 px-6 rounded-xl transition duration-200 shadow-md transform hover:scale-[1.02] active:scale-100';
+                button.addEventListener('click', () => handleAnswer(button, option));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Cevaplama işlemini yönetme
+        function handleAnswer(clickedButton, selectedOption) {
+            if (isAnswered) return;
+
+            isAnswered = true;
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.correctAnswer;
+            
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct-answer');
+                }
+            });
+
+            if (isCorrect) {
+                score += 10;
+                scoreElement.textContent = score;
+                clickedButton.classList.remove('hover:bg-indigo-100');
+                feedbackMessage.innerHTML = `<span class="text-green-600">Doğru!</span> ${currentQuestion.explanation}`;
+            } else {
+                clickedButton.classList.add('incorrect-answer');
+                clickedButton.classList.remove('hover:bg-indigo-100');
+                feedbackMessage.innerHTML = `<span class="text-red-600">Yanlış!</span> Doğru cevap: **${currentQuestion.correctAnswer}**. ${currentQuestion.explanation}`;
+            }
+
+            nextButton.disabled = false;
+            // Cevaplandıktan sonra Gemini açıklama butonunu göster
+            geminiContainer.classList.remove('hidden'); 
+        }
+
+        // ✨ Gemini API Çağrısı: Detaylı Açıklama Oluşturma
+        async function callGeminiForExplanation() {
+            geminiButton.disabled = true;
+            geminiLoading.classList.remove('hidden');
+            geminiResult.classList.add('hidden');
+            geminiResult.textContent = '';
+
+            const currentQuestion = questions[currentQuestionIndex];
+            const correctType = currentQuestion.correctAnswer;
+            const verbal = currentQuestion.verbal.replace(/\*/g, ''); // Kalınlaştırmaları kaldır
+            const sentence = currentQuestion.sentence.replace(/\*/g, ''); // Kalınlaştırmaları kaldır
+
+            const systemPrompt = "LGS hazırlığına odaklanmış uzman bir Türkçe öğretmeni gibi davran. Verilen cümledeki fiilimsi (eylemsi) hakkında net, öz, yapılandırılmış ve LGS formatına uygun bir açıklama yap. Açıklamanda şu noktalar olmalı: 1. Fiilimsinin türü. 2. Fiilimsinin aldığı ek. 3. O türe ait ezber kalıplar (MA-IŞ-MAK, AN-ASI-MEZ-AR-DİK-ECEK-MİŞ, KENYALI ASİYE İNCE İP ARADIKÇA) ve bu kalıptan gelen ek. 4. Neden bu tür olduğu ve diğer türlerle (İsim-fiil/Sıfat-fiil/Zarf-fiil) karışmaması için bir uyarı. Açıklama metni, öğrenciyi teşvik edici ve tamamı Türkçe olmalıdır.";
+            
+            const userQuery = `Cümle: "${sentence}" Fiilimsi: "${verbal}" Doğru Tür: "${correctType}". Bu fiilimsinin detaylı LGS açıklamasını yap.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                // Google Search'ü ekleyebiliriz, ancak fiilimsi bilgisi temel dil bilgisi olduğu için gerekli değil.
+            };
+
+            try {
+                const response = await exponentialBackoffFetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    geminiResult.textContent = text;
+                    geminiResult.classList.remove('hidden');
+                } else {
+                    geminiResult.textContent = "Açıklama getirilemedi. Lütfen tekrar deneyin.";
+                    geminiResult.classList.remove('hidden');
+                    console.error("Gemini'dan içerik alınamadı:", result);
+                }
+
+            } catch (error) {
+                geminiResult.textContent = "Açıklama getirilirken bir hata oluştu. İnternet bağlantınızı kontrol edin.";
+                geminiResult.classList.remove('hidden');
+                console.error("API çağrısı sırasında hata:", error);
+            } finally {
+                geminiLoading.classList.add('hidden');
+                geminiButton.disabled = false;
+            }
+        }
+
+        // Sonraki soruya geçme
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            loadQuestion();
+        });
+
+        // ✨ Gemini Butonuna Tıklama Olayı
+        geminiButton.addEventListener('click', callGeminiForExplanation);
+
+        // Sonuçları gösterme
+        function showResults() {
+            quizArea.classList.add('hidden');
+            resultsArea.classList.remove('hidden');
+            finalScoreElement.textContent = score;
+
+            let message = '';
+            if (score === questions.length * 10) {
+                message = "Mükemmel! Bütün fiilimsileri doğru bildin. Konuya tamamen hakimsin! ⭐";
+            } else if (score >= questions.length * 10 * 0.7) {
+                message = "Tebrikler! İyi bir başarı gösterdin. Küçük hatalarını tekrarla ve yola devam et. 💪";
+            } else {
+                message = "Biraz daha tekrar yapman gerekiyor. Özellikle yanlış cevapladığın fiilimsi türlerine odaklan! 📚";
+            }
+            resultMessage.textContent = message;
+        }
+
+        // Yeniden başlama butonu
+        restartButton.addEventListener('click', initializeGame);
+
+        // Oyunu başlat
+        initializeGame();
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LGS Deneme ve Soru Takip Kontrol Paneli | Halit Öğretmenle Türkçe</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <!-- Firebase Cloud Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #F4F7F7;
+            color: #1E293B;
+        }
+        .teal-btn {
+            background-color: #0F766E;
+            color: #FFFFFF;
+        }
+        .teal-btn:hover {
+            background-color: #0D5E57;
+        }
+        .card-panel {
+            background: #FFFFFF;
+            border: 1px solid #DCE6E6;
+            border-radius: 16px;
+        }
+        .soft-teal-banner {
+            background: #EFF7F6;
+            border: 1px solid #C8E2DF;
+            border-radius: 16px;
+        }
+        .pill-badge {
+            background: #ECF5F4;
+            color: #0F766E;
+            border: 1px solid #CBE3E0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ÜST GEZİNTİ ÇUBUĞU -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#DCE6E6]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F4F7F7] border border-[#DCE6E6] hover:border-[#0F766E] text-xs font-bold text-slate-700 transition-colors shrink-0">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span class="hidden sm:inline">Ana Sayfa</span>
+                </a>
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-[#0F766E] text-white flex items-center justify-center text-base shrink-0">
+                        <i class="ph-bold ph-chart-line-up"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <span class="font-extrabold text-sm text-slate-900 truncate block">LGS Deneme & Soru Takip Paneli</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+                <span id="cloudStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Çevrimiçi Bulut
+                </span>
+                <span id="activeUserChip" class="hidden items-center gap-2 px-3 py-1 rounded-xl bg-[#EFF7F6] border border-[#C8E2DF] text-xs font-bold text-[#0F766E]"></span>
+                <button id="backToTeacherListBtn" onclick="returnToTeacherDashboard()" class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition-colors">
+                    ← Öğretmen Listesine Dön
+                </button>
+                <button id="logoutBtn" onclick="logoutPanel()" class="hidden px-3 py-1.5 rounded-xl border border-[#DCE6E6] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-xs font-bold text-slate-600 transition-colors">
+                    Çıkış
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================== -->
+    <!-- 1. GİRİŞ & KAYIT EKRANI (ÖĞRENCİ & ÖĞRETMEN ŞİFRELİ GİRİŞ)  -->
+    <!-- =========================================================== -->
+    <section id="authView" class="flex-1 flex items-center justify-center p-4 py-10">
+        <div class="max-w-lg w-full card-panel p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="text-center">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider pill-badge mb-3">
+                    <i class="ph-bold ph-lock-key"></i> 8. Sınıf LGS Performans İzleme
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Kontrol Paneli Girişi</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5">
+                    Kendi deneme ve soru takip panelinize ulaşmak için şifrenizle giriş yapın.
+                </p>
+            </div>
+
+            <!-- Giriş Türü Sekmeleri -->
+            <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#F4F7F7] border border-[#DCE6E6]">
+                <button type="button" id="authTabStudent" onclick="switchAuthTab('student')" class="py-2 rounded-xl text-xs font-extrabold transition-all bg-[#0F766E] text-white shadow-sm">
+                    🎓 Öğrenci Girişi
+                </button>
+                <button type="button" id="authTabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+                    ✨ Yeni Kayıt
+                </button>
+                <button type="button" id="authTabTeacher" onclick="switchAuthTab('teacher')" class="py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+                    👨‍🏫 Öğretmen
+                </button>
+            </div>
+
+            <!-- A) ÖĞRENCİ GİRİŞİ FORMU -->
+            <div id="authStudentBox" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Sınıfını Seç</label>
+                    <div id="loginClassChips" class="flex flex-wrap gap-2">
+                        <span class="text-xs text-slate-400">Öğrenci listesi yükleniyor...</span>
+                    </div>
+                </div>
+                <div id="loginStudentRosterWrap" class="hidden">
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Adına Dokun</label>
+                    <div id="loginStudentRoster" class="grid grid-cols-2 gap-2 max-h-44 overflow-y-auto"></div>
+                </div>
+                <form id="studentLoginForm" class="hidden space-y-3 pt-2 border-t border-[#DCE6E6]">
+                    <div>
+                        <label id="studentPwLabel" class="block text-xs font-bold text-slate-700 mb-1">Şifren</label>
+                        <input id="studentLoginPw" type="password" required placeholder="Şifreni yaz..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm focus:outline-none focus:border-[#0F766E]">
+                    </div>
+                    <div id="studentLoginErr" class="text-xs font-bold text-rose-600 min-h-[16px]"></div>
+                    <button type="submit" class="w-full py-3 rounded-xl teal-btn font-extrabold text-sm transition-colors shadow-sm">
+                        Kontrol Paneline Gir →
+                    </button>
+                </form>
+            </div>
+
+            <!-- B) YENİ ÖĞRENCİ KAYDI -->
+            <form id="studentRegisterForm" class="hidden space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Adın Soyadın</label>
+                        <input id="regName" type="text" required maxlength="40" placeholder="Örn: Zeynep Kaya" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm focus:outline-none focus:border-[#0F766E]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Sınıfın (Örn: 8/A)</label>
+                        <input id="regCls" type="text" required maxlength="10" placeholder="8/A" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm uppercase focus:outline-none focus:border-[#0F766E]">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Panel Şifren (En az 4 karakter)</label>
+                        <input id="regPw" type="text" required minlength="4" maxlength="20" placeholder="Unutmayacağın bir şifre" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm focus:outline-none focus:border-[#0F766E]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Hedef LGS Puanın</label>
+                        <input id="regTarget" type="number" min="100" max="500" value="450" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm focus:outline-none focus:border-[#0F766E]">
+                    </div>
+                </div>
+                <div id="regErr" class="text-xs font-bold text-rose-600 min-h-[16px]"></div>
+                <button type="submit" class="w-full py-3 rounded-xl teal-btn font-extrabold text-sm transition-colors shadow-sm">
+                    Kaydol ve Panele Başla
+                </button>
+            </form>
+
+            <!-- C) ÖĞRETMEN GİRİŞİ -->
+            <form id="teacherLoginForm" class="hidden space-y-3.5">
+                <div id="teacherSetupBanner" class="hidden p-3.5 rounded-xl bg-[#EFF7F6] border border-[#C8E2DF] text-xs font-semibold text-[#0F766E]">
+                    <strong>İlk Kurulum:</strong> LGS Kontrol Paneli için yeni bir öğretmen ana şifresi belirleyin (Okuma Yolculuğum'dan bağımsızdır).
+                </div>
+                <div>
+                    <label id="teacherPwLabel" class="block text-xs font-bold text-slate-600 mb-1">Öğretmen Ana Şifresi</label>
+                    <input id="teacherPwInput" type="password" required minlength="4" placeholder="En az 4 karakter..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm focus:outline-none focus:border-[#0F766E]">
+                </div>
+                <div id="teacherLoginErr" class="text-xs font-bold text-rose-600 min-h-[16px]"></div>
+                <button id="teacherLoginSubmitBtn" type="submit" class="w-full py-3 rounded-xl teal-btn font-extrabold text-sm transition-colors shadow-sm">
+                    Öğretmen Paneline Gir
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 2. ÖĞRETMEN YÖNETİM PANELİ (TÜM ÖĞRENCİLERİN ÖZETİ)          -->
+    <!-- =========================================================== -->
+    <section id="teacherView" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6 flex-1">
+        <div class="card-panel p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold pill-badge mb-1.5">ÖĞRETMEN YÖNETİM MERKEZİ</span>
+                <h1 class="text-2xl font-extrabold text-slate-900">Tüm Öğrencilerin LGS Performans Özeti</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Öğrencilerinizin deneme netlerini, tahmini LGS puanlarını ve soru çözümlerini canlı izleyin; dilediğiniz öğrencinin kontrol panelini açıp inceleyin.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+                <button onclick="exportTeacherAllCsv()" class="px-4 py-2.5 rounded-xl border border-[#DCE6E6] hover:border-[#0F766E] bg-white text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <i class="ph-bold ph-download-simple"></i> Toplu CSV İndir
+                </button>
+            </div>
+        </div>
+
+        <!-- Özet KPI -->
+        <div id="teacherSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <!-- Filtre & Öğrenci Tablosu -->
+        <div class="card-panel p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <input id="tSearchInput" type="text" placeholder="Öğrenci adı ara..." oninput="renderTeacherTable()" class="flex-1 px-3.5 py-2 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm focus:outline-none focus:border-[#0F766E]">
+                <select id="tClassFilter" onchange="renderTeacherTable()" class="px-3.5 py-2 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm font-semibold"></select>
+                <select id="tSortSelect" onchange="renderTeacherTable()" class="px-3.5 py-2 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-sm font-semibold">
+                    <option value="score">Son LGS Puanına Göre</option>
+                    <option value="name">Ada Göre</option>
+                    <option value="questions">Çözülen Soruya Göre</option>
+                </select>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-[#DCE6E6] bg-[#F8FAFA] text-[11px] font-extrabold uppercase text-slate-500">
+                            <th class="py-3 px-3">Öğrenci</th>
+                            <th class="py-3 px-3">Sınıf</th>
+                            <th class="py-3 px-3">Deneme</th>
+                            <th class="py-3 px-3">Son LGS Puanı</th>
+                            <th class="py-3 px-3">Ort. Net (90)</th>
+                            <th class="py-3 px-3">Çözülen Soru</th>
+                            <th class="py-3 px-3 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacherStudentTbody" class="divide-y divide-[#DCE6E6]"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Şifre Değiştirme -->
+        <div class="card-panel p-5">
+            <details>
+                <summary class="cursor-pointer text-xs font-extrabold text-[#0F766E]">Öğretmen Ana Şifresini Değiştir</summary>
+                <form id="teacherChangePwForm" class="mt-3 flex flex-wrap gap-2 items-center">
+                    <input id="teacherNewPw" type="password" minlength="4" required placeholder="Yeni öğretmen şifresi (en az 4 karakter)" class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border border-[#DCE6E6] bg-[#F8FAFA] text-xs">
+                    <button type="submit" class="px-4 py-2 rounded-xl teal-btn text-xs font-bold">Şifreyi Güncelle</button>
+                    <span id="teacherChangePwMsg" class="text-xs font-bold text-emerald-700"></span>
+                </form>
+            </details>
+        </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 3. LGS DENEME VE SORU TAKİP KONTROL PANELİ (BİREBİR TASARIM) -->
+    <!-- =========================================================== -->
+    <section id="dashboardView" class="hidden max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-5 flex-1">
+
+        <!-- A) ÜST BAŞLIK & HEDEFLER & AKSIYON BUTONLARI -->
+        <div class="card-panel p-6 sm:p-7 space-y-5">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="max-w-3xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider pill-badge mb-2.5">
+                        <i class="ph-bold ph-compass"></i> 8. SINIF LGS PERFORMANS İZLEME
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">LGS Deneme ve Soru Takip Kontrol Paneli</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                        Türkçe, Matematik, Fen Bilimleri, T.C. İnkılap Tarihi, Din Kültürü ve İngilizce deneme netlerini, tahmini LGS puanını, günlük soru sayılarını ve konu hâkimiyetini takip edin; CSV veya JSON ile toplu veri yükleyin.
+                    </p>
+                </div>
+                <span id="dataStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-[#EFF7F6] text-[#0F766E] border border-[#C8E2DF] shrink-0">
+                    Henüz veri girilmedi
+                </span>
+            </div>
+
+            <!-- Hedefler -->
+            <div class="flex flex-wrap items-end gap-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Hedef LGS Puanı (100–500)</label>
+                    <input id="targetScoreInput" type="number" min="100" max="500" value="450" onchange="updateTargets()" class="w-32 px-3 py-2 rounded-xl border border-[#DCE6E6] bg-white text-sm font-extrabold text-slate-800 focus:outline-none focus:border-[#0F766E]">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 mb-1">Günlük Soru Hedefi</label>
+                    <input id="dailyTargetInput" type="number" min="10" max="500" value="100" onchange="updateTargets()" class="w-32 px-3 py-2 rounded-xl border border-[#DCE6E6] bg-white text-sm font-extrabold text-slate-800 focus:outline-none focus:border-[#0F766E]">
+                </div>
+            </div>
+
+            <!-- Aksiyon Butonları -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="openEntryTab('exam')" class="px-4 py-2 rounded-xl teal-btn text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                    <i class="ph-bold ph-plus-circle text-base"></i> Deneme Ekle
+                </button>
+                <button onclick="openEntryTab('practice')" class="px-4 py-2 rounded-xl bg-white border border-[#DCE6E6] hover:border-[#0F766E] text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <i class="ph-bold ph-book-open text-base"></i> Soru / Konu Kaydet
+                </button>
+                <button onclick="openEntryTab('import')" class="px-4 py-2 rounded-xl bg-white border border-[#DCE6E6] hover:border-[#0F766E] text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <i class="ph-bold ph-upload-simple text-base"></i> Veri Yükle (CSV/JSON)
+                </button>
+                <button onclick="loadSampleData()" class="px-4 py-2 rounded-xl bg-white border border-[#DCE6E6] hover:border-[#0F766E] text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <i class="ph-bold ph-sparkle text-base"></i> Örnek Veri Yükle
+                </button>
+                <button onclick="exportStudentCsv()" class="px-4 py-2 rounded-xl bg-white border border-[#DCE6E6] hover:border-[#0F766E] text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                    <i class="ph-bold ph-download-simple text-base"></i> CSV İndir
+                </button>
+                <button onclick="resetStudentData()" class="px-4 py-2 rounded-xl bg-white border border-rose-200 hover:bg-rose-50 text-xs font-bold text-rose-700 flex items-center gap-1.5">
+                    <i class="ph-bold ph-trash text-base"></i> Sıfırla
+                </button>
+            </div>
+        </div>
+
+        <!-- B) BOŞ DURUM HOŞGELDİN BANNERI (Veri yokken görünür) -->
+        <div id="emptyWelcomeBanner" class="soft-teal-banner p-6 space-y-4">
+            <div>
+                <h2 class="text-base font-extrabold text-[#0F766E]">Panelinizi doldurmaya başlayın</h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                    Şu anda kayıtlı bir deneme sınavı veya soru çözümü bulunmuyor. Aşağıdaki veri giriş alanından ilk LGS denemenizi manuel girebilir, Excel/CSV dosyanızı yükleyebilir ya da tüm grafikleri ve konu analizini incelemek için 6 denemelik örnek öğrenci verisini tek tıkla yükleyebilirsiniz.
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+                <button onclick="loadSampleData()" class="px-4 py-2.5 rounded-xl teal-btn text-xs font-bold flex items-center gap-1.5">
+                    <i class="ph-bold ph-sparkle"></i> Örnek LGS Verisiyle İncele (6 Deneme)
+                </button>
+                <button onclick="openEntryTab('exam')" class="px-4 py-2.5 rounded-xl bg-white border border-[#C8E2DF] hover:border-[#0F766E] text-xs font-bold text-[#0F766E]">
+                    İlk Denemeyi Kendim Gireyim
+                </button>
+                <button onclick="openEntryTab('import')" class="px-4 py-2.5 rounded-xl bg-white border border-[#C8E2DF] hover:border-[#0F766E] text-xs font-bold text-[#0F766E]">
+                    CSV / JSON Dosyası Yükle
+                </button>
+            </div>
+        </div>
+
+        <!-- C) 4 KPI ÖZET KARTI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card-panel p-5 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">SON TAHMİNİ LGS PUANI</span>
+                    <span id="kpiScoreBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF7F6] text-[#0F766E]">Veri bekleniyor</span>
+                </div>
+                <div id="kpiScoreVal" class="text-3xl font-extrabold text-slate-900 my-2">—</div>
+                <div id="kpiScoreSub" class="text-xs text-slate-500">Hedef puan: 450 puan</div>
+            </div>
+
+            <div class="card-panel p-5 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">ORTALAMA TOPLAM NET (90)</span>
+                    <span id="kpiNetBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF7F6] text-[#0F766E]">0 Deneme</span>
+                </div>
+                <div id="kpiNetVal" class="text-3xl font-extrabold text-slate-900 my-2">—</div>
+                <div class="text-xs text-slate-500">Sözel (50) ve Sayısal (40) toplamı</div>
+            </div>
+
+            <div class="card-panel p-5 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">ÇÖZÜLEN TOPLAM SORU</span>
+                    <span id="kpiQBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF7F6] text-[#0F766E]">Konu Takibi</span>
+                </div>
+                <div id="kpiQVal" class="text-3xl font-extrabold text-slate-900 my-2">0</div>
+                <div id="kpiQSub" class="text-xs text-slate-500">Günlük hedef: 100 soru</div>
+            </div>
+
+            <div class="card-panel p-5 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">EN GÜÇLÜ & ODAK DERS</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF7F6] text-[#0F766E]">6 Ders</span>
+                </div>
+                <div id="kpiBestVal" class="text-lg font-extrabold text-slate-900 my-2 leading-snug">—</div>
+                <div id="kpiBestSub" class="text-xs text-slate-500">Ders bazlı net yüzdesine göre</div>
+            </div>
+        </div>
+
+        <!-- D) VERİ GİRİŞİ VE TOPLU YÜKLEME MERKEZİ -->
+        <div id="entryCenterCard" class="card-panel p-6 space-y-5">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Veri Girişi ve Toplu Yükleme Merkezi</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Deneme sonuçlarını, günlük soru çözümlerini veya CSV/JSON dosyalarını doğrudan panele aktarın.</p>
+                </div>
+                <button onclick="toggleEntryCenter()" id="toggleEntryBtn" class="px-3 py-1.5 rounded-xl border border-[#DCE6E6] hover:border-[#0F766E] text-xs font-bold text-slate-600 shrink-0">
+                    Paneli Daralt
+                </button>
+            </div>
+
+            <div id="entryCenterBody" class="space-y-5">
+                <!-- Sekmeler -->
+                <div class="flex flex-wrap gap-4 border-b border-[#DCE6E6] text-xs sm:text-sm font-bold">
+                    <button id="entryTabExam" onclick="openEntryTab('exam')" class="pb-2.5 border-b-2 border-[#0F766E] text-[#0F766E] flex items-center gap-1.5">
+                        <i class="ph-bold ph-file-text"></i> Yeni Deneme Sınavı
+                    </button>
+                    <button id="entryTabPractice" onclick="openEntryTab('practice')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+                        <i class="ph-bold ph-list-checks"></i> Soru Çözümü ve Konu Ekle
+                    </button>
+                    <button id="entryTabImport" onclick="openEntryTab('import')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
+                        <i class="ph-bold ph-upload-simple"></i> Toplu Veri Yükle (CSV / JSON)
+                    </button>
+                </div>
+
+                <!-- 1. SEKME: YENİ DENEME SINAVI -->
+                <form id="examEntryForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Deneme Sınavı Adı</label>
+                            <input id="examNameInput" type="text" required placeholder="Örn: Özdebir TG-4" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm focus:outline-none focus:border-[#0F766E]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Sınav Tarihi</label>
+                            <input id="examDateInput" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm focus:outline-none focus:border-[#0F766E]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Kurum / Not (İsteğe bağlı)</label>
+                            <input id="examNoteInput" type="text" placeholder="Örn: Kurumsal prova veya ev denemesi" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm focus:outline-none focus:border-[#0F766E]">
+                        </div>
+                    </div>
+
+                    <!-- 6 Ders Giriş Kutuları -->
+                    <div id="examSubjectInputs" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+                    <!-- Anlık Hesaplama ve Kaydet Çubuğu -->
+                    <div class="p-4 rounded-2xl bg-[#F8FAFA] border border-[#DCE6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-bold text-slate-700">
+                            <span>Toplam Doğru: <strong id="calcTotalD" class="text-slate-900">0</strong></span>
+                            <span>Toplam Yanlış: <strong id="calcTotalY" class="text-slate-900">0</strong></span>
+                            <span>Toplam Net: <strong id="calcTotalNet" class="text-[#0F766E]">0.00</strong> / 90</span>
+                            <span>Tahmini LGS Puanı: <strong id="calcLgsScore" class="text-[#0F766E]">194.70</strong></span>
+                        </div>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl teal-btn font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shrink-0">
+                            <i class="ph-bold ph-check"></i> Denemeyi Kaydet
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 2. SEKME: SORU ÇÖZÜMÜ VE KONU EKLE -->
+                <form id="practiceEntryForm" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Çözüm Tarihi</label>
+                            <input id="pracDateInput" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Ders</label>
+                            <select id="pracSubjectSelect" onchange="populatePracticeTopics()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm font-semibold"></select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">MEB LGS Konusu</label>
+                            <select id="pracTopicSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm font-semibold"></select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Doğru Sayısı</label>
+                            <input id="pracDInput" type="number" min="0" max="500" value="20" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Yanlış Sayısı</label>
+                            <input id="pracYInput" type="number" min="0" max="500" value="3" class="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE6E6] bg-white text-sm font-bold">
+                        </div>
+                        <button type="submit" class="py-2.5 px-5 rounded-xl teal-btn font-bold text-sm flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-plus-circle"></i> Soru Kaydını Ekle
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 3. SEKME: TOPLU VERİ YÜKLE (CSV / JSON) -->
+                <div id="importEntryBox" class="hidden space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <label class="cursor-pointer p-5 rounded-2xl border-2 border-dashed border-[#C8E2DF] bg-[#EFF7F6]/60 hover:bg-[#EFF7F6] text-center block">
+                            <i class="ph-bold ph-upload-simple text-2xl text-[#0F766E]"></i>
+                            <div class="text-sm font-bold text-slate-800 mt-1">CSV veya JSON Dosyası Seç</div>
+                            <div class="text-xs text-slate-500 mt-0.5">Panelden daha önce dışa aktardığınız dosyayı yükleyebilirsiniz</div>
+                            <input type="file" accept=".csv,.json" class="hidden" onchange="handleBulkFileImport(event)">
+                        </label>
+                        <div class="p-4 rounded-2xl bg-[#F8FAFA] border border-[#DCE6E6] text-xs text-slate-600 space-y-2">
+                            <div class="font-bold text-slate-800">JSON / CSV İpucu</div>
+                            <p>İsterseniz JSON verisini aşağıya yapıştırıp <strong>İçe Aktar</strong> butonuna basabilir veya örnek CSV şablonunu indirebilirsiniz.</p>
+                            <button type="button" onclick="downloadSampleCsvTemplate()" class="px-3 py-1.5 rounded-lg bg-white border border-[#DCE6E6] hover:border-[#0F766E] font-bold text-[#0F766E]">
+                                Örnek CSV Şablonu İndir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- E) FİLTRE ÇUBUĞU -->
+        <div class="card-panel p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-3">
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Ders Filtresi</label>
+                    <select id="filterSubject" onchange="renderDashboard()" class="px-3 py-2 rounded-xl border border-[#DCE6E6] bg-white text-xs font-bold text-slate-700">
+                        <option value="all">Tüm Dersler (Genel)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Dönem / Kapsam</label>
+                    <select id="filterRange" onchange="renderDashboard()" class="px-3 py-2 rounded-xl border border-[#DCE6E6] bg-white text-xs font-bold text-slate-700">
+                        <option value="all">Tüm Kayıtlar</option>
+                        <option value="7">Son 7 Gün</option>
+                        <option value="30">Son 30 Gün</option>
+                        <option value="last5">Son 5 Deneme</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Gelişim Grafiği Ölçütü</label>
+                    <select id="chartMetricSelect" onchange="renderDashboard()" class="px-3 py-2 rounded-xl border border-[#DCE6E6] bg-white text-xs font-bold text-slate-700">
+                        <option value="score">Tahmini LGS Puanı (100–500)</option>
+                        <option value="net">Toplam Net (0–90)</option>
+                    </select>
+                </div>
+            </div>
+            <span id="filterSummaryPill" class="px-3 py-1.5 rounded-full text-xs font-bold bg-[#EFF7F6] text-[#0F766E] self-start md:self-center">
+                Tüm dersler ve tüm dönemler gösteriliyor
+            </span>
+        </div>
+
+        <!-- F) 3 GRAFİK ALANI -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Grafik 1: Tahmini LGS Puanı / Net Trendi -->
+            <div class="lg:col-span-7 card-panel p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Deneme sınavlarında tahmini LGS puanı hedef bandına göre izleniyor</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Yeşil arka plan bandı hedef puan aralığınızı (Hedef ±15 puan) gösterir.</p>
+                </div>
+                <div class="mt-4 relative h-64">
+                    <canvas id="trendChartCanvas"></canvas>
+                    <div id="trendEmptyState" class="hidden absolute inset-0 rounded-2xl bg-[#EEF3F6] flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-sm font-bold text-slate-700">Henüz deneme verisi yok</div>
+                        <div class="text-xs text-slate-500 mt-1">Deneme sınavı girdiğinizde puan ve net gelişim eğriniz hedef bandıyla birlikte burada çizilir.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik 2: 6 Derste Ortalama Net Başarı Yüzdesi -->
+            <div class="lg:col-span-5 card-panel p-5 sm:p-6 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Altı derste ortalama net başarı yüzdesi</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Her dersin kendi soru sayısına (20 veya 10) göre ortalama net oranı.</p>
+                </div>
+                <div class="mt-4 relative h-64">
+                    <canvas id="subjectChartCanvas"></canvas>
+                    <div id="subjectEmptyState" class="hidden absolute inset-0 rounded-2xl bg-[#EEF3F6] flex flex-col items-center justify-center p-6 text-center">
+                        <div class="text-sm font-bold text-slate-700">Ders karşılaştırması bekleniyor</div>
+                        <div class="text-xs text-slate-500 mt-1">En az 1 deneme eklendiğinde 6 dersin başarı yüzdeleri karşılaştırmalı olarak görünür.</div>
+                    </div>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-3 text-[11px] font-bold text-slate-600">
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-700 inline-block"></span> %80+ Güçlü</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-teal-600 inline-block"></span> %60–79 Dengeli</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-600 inline-block"></span> %45–59 Gelişmeli</span>
+                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-700 inline-block"></span> &lt;%45 Öncelikli</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik 3: Günlük ve Ders Bazlı Çözülen Soru Sayıları -->
+        <div class="card-panel p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Günlük ve ders bazlı çözülen soru sayıları</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Kesikli çizgi günlük soru hedefinizi gösterir; çubuklar derslere göre soru dağılımını yansıtır.</p>
+                </div>
+                <span id="dailyChartTotalBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#EFF7F6] text-[#0F766E]">Toplam 0 soru</span>
+            </div>
+            <div class="mt-4 relative h-64">
+                <canvas id="dailyQuestionsCanvas"></canvas>
+                <div id="dailyEmptyState" class="hidden absolute inset-0 rounded-2xl bg-[#EEF3F6] flex flex-col items-center justify-center p-6 text-center">
+                    <div class="text-sm font-bold text-slate-700">Henüz soru çözümü kaydı bulunmuyor</div>
+                    <div class="text-xs text-slate-500 mt-1">“Soru Çözümü ve Konu Ekle” sekmesinden çözdüğünüz testleri ekleyin veya örnek veri yükleyin.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- G) KONU BAZLI SORU ÇÖZÜMÜ VE HÂKİMİYET DURUMU -->
+        <div class="card-panel p-5 sm:p-6 space-y-5">
+            <div>
+                <h3 class="text-lg font-extrabold text-slate-900">Konu bazlı soru çözümü ve hâkimiyet durumu</h3>
+                <p class="text-xs text-slate-500 mt-0.5">MEB LGS müfredatındaki her konu için çözdüğünüz soru sayısını, doğruluk yüzdesini ve tekrar ihtiyacını izleyin.</p>
+            </div>
+            <div id="topicSubjectTabs" class="flex flex-wrap gap-2"></div>
+            <div id="topicMasteryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+        </div>
+
+        <!-- H) KAYITLI SINAVLAR VE ÇALIŞMA GÜNLÜĞÜ -->
+        <div class="card-panel p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-slate-900">Kayıtlı Sınavlar ve Çalışma Günlüğü</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Deneme sonuçlarını ve konu bazlı soru kayıtlarını arayın, sıralayın veya yönetin.</p>
+                </div>
+                <div class="w-full sm:w-64">
+                    <input id="logSearchInput" type="text" oninput="renderLogTables()" placeholder="Deneme veya konu adı ara..." class="w-full px-3.5 py-2 rounded-xl border border-[#DCE6E6] bg-white text-xs font-semibold focus:outline-none focus:border-[#0F766E]">
+                </div>
+            </div>
+
+            <div class="flex gap-4 border-b border-[#DCE6E6] text-xs sm:text-sm font-bold">
+                <button id="logTabExams" onclick="switchLogTab('exams')" class="pb-2.5 border-b-2 border-[#0F766E] text-[#0F766E]">Deneme Sınavları (0)</button>
+                <button id="logTabPractices" onclick="switchLogTab('practices')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Soru &amp; Konu Kayıtları (0)</button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table id="logExamsTable" class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-[#DCE6E6] bg-[#F8FAFA] text-[11px] font-extrabold uppercase text-slate-500">
+                            <th class="py-3 px-3">Tarih</th>
+                            <th class="py-3 px-3">Deneme Adı</th>
+                            <th class="py-3 px-3">TR</th>
+                            <th class="py-3 px-3">MAT</th>
+                            <th class="py-3 px-3">FEN</th>
+                            <th class="py-3 px-3">İNK</th>
+                            <th class="py-3 px-3">DİN</th>
+                            <th class="py-3 px-3">İNG</th>
+                            <th class="py-3 px-3">Toplam Net</th>
+                            <th class="py-3 px-3">Tahmini LGS</th>
+                            <th class="py-3 px-3 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logExamsTbody" class="divide-y divide-[#DCE6E6]"></tbody>
+                </table>
+
+                <table id="logPracticesTable" class="hidden w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-[#DCE6E6] bg-[#F8FAFA] text-[11px] font-extrabold uppercase text-slate-500">
+                            <th class="py-3 px-3">Tarih</th>
+                            <th class="py-3 px-3">Ders</th>
+                            <th class="py-3 px-3">Konu</th>
+                            <th class="py-3 px-3">Çözülen</th>
+                            <th class="py-3 px-3">Doğru</th>
+                            <th class="py-3 px-3">Yanlış</th>
+                            <th class="py-3 px-3">Doğruluk</th>
+                            <th class="py-3 px-3">Durum</th>
+                            <th class="py-3 px-3 text-right">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logPracticesTbody" class="divide-y divide-[#DCE6E6]"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- BİLDİRİM TOAST -->
+    <div id="toastMsg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#0F766E] text-white text-xs font-extrabold shadow-xl"></div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ============================================================
+        // 1. SABİTLER & MEB LGS MÜFREDAT KONULARI
+        // ============================================================
+        const SUBJECTS = [
+            { key: 'turkce', name: 'Türkçe', short: 'TR', maxQ: 20, weight: 4, color: '#0F766E' },
+            { key: 'matematik', name: 'Matematik', short: 'MAT', maxQ: 20, weight: 4, color: '#2563EB' },
+            { key: 'fen', name: 'Fen Bilimleri', short: 'FEN', maxQ: 20, weight: 4, color: '#7C3AED' },
+            { key: 'inkilap', name: 'T.C. İnkılap Tarihi', short: 'İNK', maxQ: 10, weight: 1, color: '#D97706' },
+            { key: 'din', name: 'Din Kültürü', short: 'DİN', maxQ: 10, weight: 1, color: '#059669' },
+            { key: 'ingilizce', name: 'İngilizce', short: 'İNG', maxQ: 10, weight: 1, color: '#E11D48' }
+        ];
+
+        const TOPICS_BY_SUBJECT = {
+            turkce: [
+                "Sözcükte ve Söz Öbeklerinde Anlam", "Cümlede Anlam", "Parçada Anlam", "Tablo ve Grafik Yorumlama",
+                "Sözel Mantık ve Muhakeme", "Fiilimsiler", "Cümlenin Ögeleri", "Fiilde Çatı",
+                "Cümle Türleri", "Yazım Kuralları", "Noktalama İşaretleri", "Söz Sanatları ve Metin Türleri"
+            ],
+            matematik: [
+                "Çarpanlar ve Katlar", "Üslü İfadeler", "Kareköklü İfadeler", "Veri Analizi",
+                "Basit Olayların Olma Olasılığı", "Cebirsel İfadeler ve Özdeşlikler", "Doğrusal Denklemler",
+                "Eşitsizlikler", "Üçgenler", "Eşlik ve Benzerlik", "Dönüşüm Geometrisi", "Geometrik Cisimler"
+            ],
+            fen: [
+                "Mevsimler ve İklim", "DNA ve Genetik Kod", "Basınç", "Madde ve Endüstri",
+                "Basit Makineler", "Enerji Dönüşümleri ve Çevre Bilimi", "Elektrik Yükleri ve Elektrik Enerjisi"
+            ],
+            inkilap: [
+                "Bir Kahraman Doğuyor", "Millî Uyanış: Bağımsızlık Yolunda Atılan Adımlar",
+                "Millî Bir Destan: Ya İstiklal Ya Ölüm!", "Atatürkçülük ve Çağdaşlaşan Türkiye",
+                "Demokratikleşme Çabaları", "Atatürk Dönemi Türk Dış Politikası", "Atatürk'ün Ölümü ve Sonrası"
+            ],
+            din: [
+                "Kader İnancı", "Zekât ve Sadaka", "Din ve Hayat", "Hz. Muhammed'in Örnekliği", "Kur'an-ı Kerim ve Özellikleri"
+            ],
+            ingilizce: [
+                "Friendship", "Teen Life", "In the Kitchen", "On the Phone", "The Internet",
+                "Adventures", "Tourism", "Chores", "Science", "Natural Forces"
+            ]
+        };
+
+        // ============================================================
+        // 2. FIREBASE BAĞLANTISI (AYRI KOLEKSİYONLAR: lgs_students & config/lgs_teacher)
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAW2WeIQKF9OH8LZCWY9yLvwnBpXzhcehI",
+            authDomain: "okuma-yolculugum.firebaseapp.com",
+            projectId: "okuma-yolculugum",
+            storageBucket: "okuma-yolculugum.firebasestorage.app",
+            messagingSenderId: "1029589352584",
+            appId: "1:1029589352584:web:b135f74a5547d5e26a5f3d"
+        };
+
+        let db = null;
+        let cloudReady = false;
+        const LS_KEY = 'halit_lgs_kontrol_paneli_v1';
+
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                cloudReady = true;
+            }
+        } catch (e) { cloudReady = false; }
+
+        // ============================================================
+        // 3. UYGULAMA DURUMU
+        // ============================================================
+        let studentsMap = {};
+        let teacherHash = null;
+        let currentRole = null; // 'student' | 'teacher'
+        let currentStudentId = null;
+        let selectedLoginCls = '';
+        let selectedLoginStuId = '';
+        let activeTopicSubject = 'turkce';
+        let activeLogTab = 'exams';
+        let charts = { trend: null, subject: null, daily: null };
+
+        // Yardımcılar
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
+        function todayIso() { return new Date().toISOString().slice(0, 10); }
+        function slug(s) {
+            return String(s).toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ı/g,'i').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50) || 'x';
+        }
+        async function hashPw(id, pw) {
+            const str = 'lgs1:' + id + ':' + pw;
+            try {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+                return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2,'0')).join('');
+            } catch (e) {
+                let h = 5381;
+                for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+                return 'x' + (h >>> 0).toString(16);
+            }
+        }
+        function showToast(msg) {
+            const t = document.getElementById('toastMsg');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        // Net & LGS Puan Hesaplama (3 yanlış 1 doğruyu götürür)
+        function calcNet(d, y) { return Math.max(0, (Number(d) || 0) - ((Number(y) || 0) / 3)); }
+        function calcExamSummary(scores) {
+            let totalD = 0, totalY = 0, totalNet = 0, weightedSum = 0;
+            const maxWeighted = 20*4 + 20*4 + 20*4 + 10*1 + 10*1 + 10*1; // 270
+            SUBJECTS.forEach(s => {
+                const d = Math.min(s.maxQ, Math.max(0, Number(scores[s.key]?.d) || 0));
+                const y = Math.min(s.maxQ - d, Math.max(0, Number(scores[s.key]?.y) || 0));
+                const n = calcNet(d, y);
+                totalD += d;
+                totalY += y;
+                totalNet += n;
+                weightedSum += n * s.weight;
+            });
+            const lgsScore = Math.min(500, Math.max(100, 194.70 + (weightedSum / maxWeighted) * (500 - 194.70)));
+            return { totalD, totalY, totalNet, lgsScore };
+        }
+
+        // ============================================================
+        // 4. DEPOLAMA (FIREBASE + LOCALSTORAGE YEDEK)
+        // ============================================================
+        function loadLocal() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+                if (raw) {
+                    studentsMap = raw.students || {};
+                    teacherHash = raw.teacher || null;
+                }
+            } catch (e) {}
+        }
+        function saveLocal() {
+            try { localStorage.setItem(LS_KEY, JSON.stringify({ students: studentsMap, teacher: teacherHash })); } catch (e) {}
+        }
+        async function persistStudent(stu) {
+            stu.updated = Date.now();
+            studentsMap[stu.id] = stu;
+            if (cloudReady && db) {
+                await db.collection('lgs_students').doc(stu.id).set(stu);
+            } else {
+                saveLocal();
+            }
+        }
+        async function loadTeacherHash() {
+            if (cloudReady && db) {
+                try {
+                    const snap = await db.collection('config').doc('lgs_teacher').get();
+                    return snap.exists ? (snap.data().hash || null) : null;
+                } catch (e) { return null; }
+            }
+            return teacherHash;
+        }
+        async function saveTeacherHash(h) {
+            teacherHash = h;
+            if (cloudReady && db) {
+                await db.collection('config').doc('lgs_teacher').set({ hash: h });
+            } else {
+                saveLocal();
+            }
+        }
+
+        // ============================================================
+        // 5. GİRİŞ & KAYIT MANTIĞI
+        // ============================================================
+        window.switchAuthTab = async function(tab) {
+            ['student', 'register', 'teacher'].forEach(t => {
+                const btn = document.getElementById('authTab' + t.charAt(0).toUpperCase() + t.slice(1));
+                if (t === tab) btn.className = "py-2 rounded-xl text-xs font-extrabold transition-all bg-[#0F766E] text-white shadow-sm";
+                else btn.className = "py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:text-slate-900";
+            });
+            document.getElementById('authStudentBox').classList.toggle('hidden', tab !== 'student');
+            document.getElementById('studentRegisterForm').classList.toggle('hidden', tab !== 'register');
+            document.getElementById('teacherLoginForm').classList.toggle('hidden', tab !== 'teacher');
+
+            if (tab === 'teacher') {
+                teacherHash = await loadTeacherHash();
+                const isFirst = !teacherHash;
+                document.getElementById('teacherSetupBanner').classList.toggle('hidden', !isFirst);
+                document.getElementById('teacherPwLabel').textContent = isFirst ? 'Yeni Öğretmen Ana Şifresi Belirle' : 'Öğretmen Ana Şifresi';
+                document.getElementById('teacherLoginSubmitBtn').textContent = isFirst ? 'Şifreyi Kaydet ve Öğretmen Paneline Gir' : 'Öğretmen Paneline Gir';
+            }
+        };
+
+        function renderLoginRoster() {
+            const classesSet = {};
+            Object.values(studentsMap).forEach(s => { if (s.cls) classesSet[s.cls.trim().toUpperCase()] = true; });
+            const classes = Object.keys(classesSet).sort((a,b) => a.localeCompare(b,'tr',{numeric:true}));
+
+            const chipsEl = document.getElementById('loginClassChips');
+            if (!classes.length) {
+                chipsEl.innerHTML = `<span class="text-xs text-slate-500">Henüz kayıtlı öğrenci yok. <strong>"Yeni Kayıt"</strong> sekmesinden ilk kaydı oluşturabilirsin.</span>`;
+                document.getElementById('loginStudentRosterWrap').classList.add('hidden');
+                document.getElementById('studentLoginForm').classList.add('hidden');
+                return;
+            }
+            if (!selectedLoginCls && classes.length === 1) selectedLoginCls = classes[0];
+
+            chipsEl.innerHTML = classes.map(c => `
+                <button type="button" onclick="pickLoginClass('${esc(c)}')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition-all ${c === selectedLoginCls ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-[#F8FAFA] text-slate-700 border-[#DCE6E6] hover:border-[#0F766E]'}">${esc(c)}</button>
+            `).join('');
+
+            const rosterWrap = document.getElementById('loginStudentRosterWrap');
+            const rosterEl = document.getElementById('loginStudentRoster');
+            if (selectedLoginCls) {
+                const list = Object.values(studentsMap).filter(s => (s.cls || '').trim().toUpperCase() === selectedLoginCls)
+                    .sort((a,b) => a.name.localeCompare(b.name,'tr'));
+                rosterWrap.classList.remove('hidden');
+                rosterEl.innerHTML = list.map(s => `
+                    <button type="button" onclick="pickLoginStudent('${esc(s.id)}')" class="p-2.5 rounded-xl border text-left text-xs font-bold truncate transition-all ${s.id === selectedLoginStuId ? 'bg-[#EFF7F6] border-[#0F766E] text-[#0F766E]' : 'bg-[#F8FAFA] border-[#DCE6E6] text-slate-700 hover:border-[#0F766E]'}">
+                        🎓 ${esc(s.name)}
+                    </button>
+                `).join('');
+            } else {
+                rosterWrap.classList.add('hidden');
+            }
+
+            const formEl = document.getElementById('studentLoginForm');
+            if (selectedLoginStuId && studentsMap[selectedLoginStuId]) {
+                formEl.classList.remove('hidden');
+                document.getElementById('studentPwLabel').textContent = `${studentsMap[selectedLoginStuId].name} için şifre`;
+            } else {
+                formEl.classList.add('hidden');
+            }
+        }
+
+        window.pickLoginClass = function(c) { selectedLoginCls = c; selectedLoginStuId = ''; document.getElementById('studentLoginErr').textContent = ''; renderLoginRoster(); };
+        window.pickLoginStudent = function(id) { selectedLoginStuId = id; document.getElementById('studentLoginErr').textContent = ''; renderLoginRoster(); setTimeout(() => document.getElementById('studentLoginPw')?.focus(), 50); };
+
+        document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const stu = studentsMap[selectedLoginStuId];
+            if (!stu) return;
+            const pw = document.getElementById('studentLoginPw').value;
+            const h = await hashPw(stu.id, pw);
+            if (h !== stu.pw) {
+                document.getElementById('studentLoginErr').textContent = 'Şifre hatalı, tekrar dene.';
+                return;
+            }
+            document.getElementById('studentLoginPw').value = '';
+            enterStudentDashboard(stu.id, 'student');
+        });
+
+        document.getElementById('studentRegisterForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim().replace(/\s+/g,' ');
+            const cls = document.getElementById('regCls').value.trim().toUpperCase();
+            const pw = document.getElementById('regPw').value;
+            const targetScore = Math.min(500, Math.max(100, Number(document.getElementById('regTarget').value) || 450));
+            const errEl = document.getElementById('regErr');
+
+            if (!name || !cls) { errEl.textContent = 'Adını ve sınıfını yaz.'; return; }
+            if (pw.length < 4) { errEl.textContent = 'Şifre en az 4 karakter olmalı.'; return; }
+            const id = slug(name) + '_' + slug(cls);
+            if (studentsMap[id]) { errEl.textContent = 'Bu sınıfta bu isimle zaten kayıt var. Öğrenci Girişi sekmesini kullan.'; return; }
+
+            const newStu = {
+                id, name, cls,
+                pw: await hashPw(id, pw),
+                targetScore,
+                dailyTarget: 100,
+                exams: [],
+                practices: [],
+                createdAt: Date.now(),
+                updated: Date.now()
+            };
+            try {
+                await persistStudent(newStu);
+                showToast('Kayıt tamamlandı! Kontrol panelin açılıyor...');
+                enterStudentDashboard(id, 'student');
+            } catch (err) {
+                errEl.textContent = 'Kayıt yapılamadı, bağlantını kontrol et.';
+            }
+        });
+
+        document.getElementById('teacherLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const pw = document.getElementById('teacherPwInput').value;
+            const errEl = document.getElementById('teacherLoginErr');
+            if (pw.length < 4) { errEl.textContent = 'Şifre en az 4 karakter olmalıdır.'; return; }
+
+            teacherHash = await loadTeacherHash();
+            const h = await hashPw('teacher', pw);
+            if (!teacherHash) {
+                try {
+                    await saveTeacherHash(h);
+                    document.getElementById('teacherPwInput').value = '';
+                    enterTeacherView();
+                } catch (err) { errEl.textContent = 'Şifre kaydedilemedi.'; }
+            } else if (h !== teacherHash) {
+                errEl.textContent = 'Öğretmen şifresi yanlış.';
+            } else {
+                document.getElementById('teacherPwInput').value = '';
+                enterTeacherView();
+            }
+        });
+
+        function enterStudentDashboard(stuId, role) {
+            currentRole = role;
+            currentStudentId = stuId;
+            const stu = studentsMap[stuId];
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('teacherView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('backToTeacherListBtn').classList.toggle('hidden', role !== 'teacher');
+
+            const chip = document.getElementById('activeUserChip');
+            chip.innerHTML = `🎓 ${esc(stu.name)} (${esc(stu.cls)})`;
+            chip.classList.remove('hidden');
+            chip.classList.add('inline-flex');
+
+            initDashboardForms();
+            renderDashboard();
+        }
+
+        function enterTeacherView() {
+            currentRole = 'teacher';
+            currentStudentId = null;
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('teacherView').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('backToTeacherListBtn').classList.add('hidden');
+
+            const chip = document.getElementById('activeUserChip');
+            chip.innerHTML = `👨‍🏫 Halit Öğretmen`;
+            chip.classList.remove('hidden');
+            chip.classList.add('inline-flex');
+
+            renderTeacherTable();
+        }
+
+        window.returnToTeacherDashboard = function() {
+            enterTeacherView();
+        };
+
+        window.logoutPanel = function() {
+            currentRole = null;
+            currentStudentId = null;
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('teacherView').classList.add('hidden');
+            document.getElementById('authView').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            document.getElementById('backToTeacherListBtn').classList.add('hidden');
+            document.getElementById('activeUserChip').classList.add('hidden');
+            renderLoginRoster();
+        };
+
+        // ============================================================
+        // 6. ÖĞRETMEN PANELİ TABLOSU VE İŞLEMLER
+        // ============================================================
+        function renderTeacherTable() {
+            const list = Object.values(studentsMap);
+            const classes = [...new Set(list.map(s => (s.cls||'').trim().toUpperCase()).filter(Boolean))].sort();
+            const clsSel = document.getElementById('tClassFilter');
+            const prevCls = clsSel.value;
+            clsSel.innerHTML = '<option value="">Tüm Sınıflar</option>' + classes.map(c => `<option value="${esc(c)}" ${c===prevCls?'selected':''}>${esc(c)}</option>`).join('');
+
+            let totalExams = 0, totalQ = 0, scoreSum = 0, scoredCount = 0;
+            list.forEach(s => {
+                const ex = s.exams || [];
+                const pr = s.practices || [];
+                totalExams += ex.length;
+                pr.forEach(p => totalQ += (Number(p.d)||0) + (Number(p.y)||0));
+                if (ex.length) {
+                    const last = ex[ex.length - 1];
+                    scoreSum += Number(last.lgsScore) || 0;
+                    scoredCount++;
+                }
+            });
+            const avgLgs = scoredCount ? (scoreSum / scoredCount).toFixed(1) : '—';
+
+            document.getElementById('teacherSummaryCards').innerHTML = `
+                <div class="card-panel p-4"><div class="text-[11px] font-bold text-slate-500">KAYITLI ÖĞRENCİ</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${list.length}</div></div>
+                <div class="card-panel p-4"><div class="text-[11px] font-bold text-slate-500">TOPLAM DENEME</div><div class="text-2xl font-extrabold text-[#0F766E] mt-1">${totalExams}</div></div>
+                <div class="card-panel p-4"><div class="text-[11px] font-bold text-slate-500">ORT. SON LGS PUANI</div><div class="text-2xl font-extrabold text-slate-900 mt-1">${avgLgs}</div></div>
+                <div class="card-panel p-4"><div class="text-[11px] font-bold text-slate-500">ÇÖZÜLEN TOPLAM SORU</div><div class="text-2xl font-extrabold text-[#0F766E] mt-1">${totalQ}</div></div>
+            `;
+
+            const q = (document.getElementById('tSearchInput').value || '').toLocaleLowerCase('tr').trim();
+            const fCls = clsSel.value;
+            const sortBy = document.getElementById('tSortSelect').value;
+
+            const rows = list.filter(s => {
+                if (fCls && (s.cls||'').trim().toUpperCase() !== fCls) return false;
+                if (q && !s.name.toLocaleLowerCase('tr').includes(q)) return false;
+                return true;
+            }).map(s => {
+                const ex = s.exams || [];
+                const pr = s.practices || [];
+                const lastScore = ex.length ? Number(ex[ex.length - 1].lgsScore) : 0;
+                const avgNet = ex.length ? (ex.reduce((a,b) => a + (Number(b.totalNet)||0), 0) / ex.length) : 0;
+                const qCount = pr.reduce((a,b) => a + (Number(b.d)||0) + (Number(b.y)||0), 0);
+                return { s, exCount: ex.length, lastScore, avgNet, qCount };
+            });
+
+            rows.sort((a,b) => {
+                if (sortBy === 'score') return b.lastScore - a.lastScore;
+                if (sortBy === 'questions') return b.qCount - a.qCount;
+                return a.s.name.localeCompare(b.s.name,'tr');
+            });
+
+            const tbody = document.getElementById('teacherStudentTbody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-500">Eşleşen öğrenci bulunamadı.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(r => `
+                <tr class="hover:bg-[#F8FAFA]">
+                    <td class="py-3 px-3 font-bold text-slate-900">${esc(r.s.name)}</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold pill-badge">${esc(r.s.cls)}</span></td>
+                    <td class="py-3 px-3 font-semibold">${r.exCount}</td>
+                    <td class="py-3 px-3 font-extrabold text-[#0F766E]">${r.lastScore ? r.lastScore.toFixed(2) : '—'}</td>
+                    <td class="py-3 px-3 font-semibold">${r.exCount ? r.avgNet.toFixed(2) : '—'}</td>
+                    <td class="py-3 px-3 font-semibold">${r.qCount}</td>
+                    <td class="py-3 px-3 text-right space-x-1.5 whitespace-nowrap">
+                        <button onclick="inspectStudentPanel('${esc(r.s.id)}')" class="px-3 py-1 rounded-lg teal-btn text-[11px] font-bold">Paneli Aç</button>
+                        <button onclick="teacherResetStudentPw('${esc(r.s.id)}')" class="px-2.5 py-1 rounded-lg border border-[#DCE6E6] hover:border-[#0F766E] text-[11px] font-bold text-slate-600">Şifre</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        window.renderTeacherTable = renderTeacherTable;
+
+        window.inspectStudentPanel = function(stuId) {
+            enterStudentDashboard(stuId, 'teacher');
+        };
+
+        window.teacherResetStudentPw = async function(stuId) {
+            const stu = studentsMap[stuId];
+            if (!stu) return;
+            const np = prompt(`${stu.name} için yeni şifre girin (en az 4 karakter):`);
+            if (!np || np.length < 4) return;
+            stu.pw = await hashPw(stu.id, np);
+            await persistStudent(stu);
+            showToast(`${stu.name} şifresi güncellendi.`);
+        };
+
+        document.getElementById('teacherChangePwForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const np = document.getElementById('teacherNewPw').value;
+            if (np.length < 4) return;
+            await saveTeacherHash(await hashPw('teacher', np));
+            document.getElementById('teacherNewPw').value = '';
+            document.getElementById('teacherChangePwMsg').textContent = '✓ Şifre güncellendi';
+            setTimeout(() => document.getElementById('teacherChangePwMsg').textContent = '', 4000);
+        });
+
+        // ============================================================
+        // 7. KONTROL PANELİ FORMLARI & VERİ İŞLEMLERİ
+        // ============================================================
+        function getStudent() { return studentsMap[currentStudentId]; }
+
+        let formsInitialized = false;
+        function initDashboardForms() {
+            if (formsInitialized) return;
+            formsInitialized = true;
+
+            document.getElementById('examDateInput').value = todayIso();
+            document.getElementById('pracDateInput').value = todayIso();
+
+            // 6 Ders Deneme Girişi Kutularını Oluştur
+            document.getElementById('examSubjectInputs').innerHTML = SUBJECTS.map(s => `
+                <div class="p-4 rounded-2xl bg-[#F8FAFA] border border-[#DCE6E6] space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold text-sm text-slate-800">${s.name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold pill-badge">${s.maxQ} Soru • ×${s.weight}</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Doğru</label>
+                            <input id="ex_${s.key}_d" type="number" min="0" max="${s.maxQ}" value="0" oninput="recalcExamLive()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#DCE6E6] bg-white text-sm font-bold text-center">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Yanlış</label>
+                            <input id="ex_${s.key}_y" type="number" min="0" max="${s.maxQ}" value="0" oninput="recalcExamLive()" class="w-full px-2.5 py-1.5 rounded-xl border border-[#DCE6E6] bg-white text-sm font-bold text-center">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1">Net</label>
+                            <div id="ex_${s.key}_net" class="w-full px-2 py-1.5 rounded-xl border border-[#DCE6E6] bg-white text-sm font-extrabold text-center text-slate-800">0.00</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Filtre & Konu Seçicileri Doldur
+            const filterSub = document.getElementById('filterSubject');
+            filterSub.innerHTML = '<option value="all">Tüm Dersler (Genel)</option>' + SUBJECTS.map(s => `<option value="${s.key}">${s.name}</option>`).join('');
+
+            const pracSub = document.getElementById('pracSubjectSelect');
+            pracSub.innerHTML = SUBJECTS.map(s => `<option value="${s.key}">${s.name}</option>`).join('');
+            populatePracticeTopics();
+        }
+
+        window.populatePracticeTopics = function() {
+            const key = document.getElementById('pracSubjectSelect').value || 'turkce';
+            const topics = TOPICS_BY_SUBJECT[key] || [];
+            document.getElementById('pracTopicSelect').innerHTML = topics.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        };
+
+        window.recalcExamLive = function() {
+            const scores = {};
+            SUBJECTS.forEach(s => {
+                const d = Number(document.getElementById(`ex_${s.key}_d`).value) || 0;
+                const y = Number(document.getElementById(`ex_${s.key}_y`).value) || 0;
+                const net = calcNet(d, y);
+                document.getElementById(`ex_${s.key}_net`).textContent = net.toFixed(2);
+                scores[s.key] = { d, y, net };
+            });
+            const sum = calcExamSummary(scores);
+            document.getElementById('calcTotalD').textContent = sum.totalD;
+            document.getElementById('calcTotalY').textContent = sum.totalY;
+            document.getElementById('calcTotalNet').textContent = sum.totalNet.toFixed(2);
+            document.getElementById('calcLgsScore').textContent = sum.lgsScore.toFixed(2);
+        };
+
+        window.openEntryTab = function(tab) {
+            document.getElementById('entryCenterBody').classList.remove('hidden');
+            document.getElementById('toggleEntryBtn').textContent = 'Paneli Daralt';
+
+            ['exam', 'practice', 'import'].forEach(t => {
+                const btn = document.getElementById('entryTab' + t.charAt(0).toUpperCase() + t.slice(1));
+                btn.className = t === tab
+                    ? "pb-2.5 border-b-2 border-[#0F766E] text-[#0F766E] flex items-center gap-1.5"
+                    : "pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-1.5";
+            });
+            document.getElementById('examEntryForm').classList.toggle('hidden', tab !== 'exam');
+            document.getElementById('practiceEntryForm').classList.toggle('hidden', tab !== 'practice');
+            document.getElementById('importEntryBox').classList.toggle('hidden', tab !== 'import');
+            document.getElementById('entryCenterCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+
+        window.toggleEntryCenter = function() {
+            const body = document.getElementById('entryCenterBody');
+            const isHidden = body.classList.toggle('hidden');
+            document.getElementById('toggleEntryBtn').textContent = isHidden ? 'Paneli Genişlet' : 'Paneli Daralt';
+        };
+
+        window.updateTargets = async function() {
+            const stu = getStudent();
+            if (!stu) return;
+            stu.targetScore = Math.min(500, Math.max(100, Number(document.getElementById('targetScoreInput').value) || 450));
+            stu.dailyTarget = Math.min(500, Math.max(10, Number(document.getElementById('dailyTargetInput').value) || 100));
+            await persistStudent(stu);
+            renderDashboard();
+            showToast('Hedefler kaydedildi.');
+        };
+
+        document.getElementById('examEntryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const stu = getStudent();
+            if (!stu) return;
+            const scores = {};
+            SUBJECTS.forEach(s => {
+                const d = Math.min(s.maxQ, Math.max(0, Number(document.getElementById(`ex_${s.key}_d`).value) || 0));
+                const y = Math.min(s.maxQ - d, Math.max(0, Number(document.getElementById(`ex_${s.key}_y`).value) || 0));
+                scores[s.key] = { d, y, net: Number(calcNet(d, y).toFixed(2)) };
+            });
+            const sum = calcExamSummary(scores);
+            stu.exams = stu.exams || [];
+            stu.exams.push({
+                id: 'ex_' + Date.now(),
+                name: document.getElementById('examNameInput').value.trim(),
+                date: document.getElementById('examDateInput').value || todayIso(),
+                note: document.getElementById('examNoteInput').value.trim(),
+                scores,
+                totalD: sum.totalD,
+                totalY: sum.totalY,
+                totalNet: Number(sum.totalNet.toFixed(2)),
+                lgsScore: Number(sum.lgsScore.toFixed(2))
+            });
+            stu.exams.sort((a,b) => a.date.localeCompare(b.date));
+            await persistStudent(stu);
+            e.target.reset();
+            document.getElementById('examDateInput').value = todayIso();
+            recalcExamLive();
+            renderDashboard();
+            showToast('✓ Deneme sınavı kaydedildi!');
+        });
+
+        document.getElementById('practiceEntryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const stu = getStudent();
+            if (!stu) return;
+            const d = Math.max(0, Number(document.getElementById('pracDInput').value) || 0);
+            const y = Math.max(0, Number(document.getElementById('pracYInput').value) || 0);
+            if (d + y === 0) { showToast('En az 1 soru girin.'); return; }
+
+            stu.practices = stu.practices || [];
+            stu.practices.push({
+                id: 'pr_' + Date.now(),
+                date: document.getElementById('pracDateInput').value || todayIso(),
+                subject: document.getElementById('pracSubjectSelect').value,
+                topic: document.getElementById('pracTopicSelect').value,
+                d, y
+            });
+            stu.practices.sort((a,b) => b.date.localeCompare(a.date));
+            await persistStudent(stu);
+            renderDashboard();
+            showToast('✓ Soru çözümü kaydedildi!');
+        });
+
+        window.loadSampleData = async function() {
+            const stu = getStudent();
+            if (!stu) return;
+            const today = new Date();
+            const fmt = (daysAgo) => {
+                const d = new Date(today);
+                d.setDate(d.getDate() - daysAgo);
+                return d.toISOString().slice(0,10);
+            };
+            const sampleSpecs = [
+                { name: 'Özdebir TG-1', daysAgo: 35, vals: { turkce:[15,3], matematik:[11,4], fen:[14,3], inkilap:[8,1], din:[9,1], ingilizce:[8,2] } },
+                { name: 'Töder Deneme-2', daysAgo: 28, vals: { turkce:[16,2], matematik:[13,3], fen:[15,2], inkilap:[9,1], din:[9,0], ingilizce:[8,1] } },
+                { name: 'Hız Yayınları TG', daysAgo: 21, vals: { turkce:[17,2], matematik:[14,3], fen:[16,2], inkilap:[9,1], din:[10,0], ingilizce:[9,1] } },
+                { name: 'MEB Örnek Prova', daysAgo: 14, vals: { turkce:[17,1], matematik:[15,2], fen:[17,2], inkilap:[10,0], din:[9,1], ingilizce:[9,1] } },
+                { name: 'Okyanus Master', daysAgo: 7, vals: { turkce:[18,2], matematik:[16,2], fen:[17,1], inkilap:[9,1], din:[10,0], ingilizce:[9,0] } },
+                { name: 'Ankara Güçlendiren', daysAgo: 1, vals: { turkce:[19,1], matematik:[17,2], fen:[18,1], inkilap:[10,0], din:[10,0], ingilizce:[10,0] } }
+            ];
+            stu.exams = sampleSpecs.map((sp, i) => {
+                const scores = {};
+                SUBJECTS.forEach(s => {
+                    const [d,y] = sp.vals[s.key];
+                    scores[s.key] = { d, y, net: Number(calcNet(d,y).toFixed(2)) };
+                });
+                const sum = calcExamSummary(scores);
+                return {
+                    id: 'smp_ex_' + i,
+                    name: sp.name,
+                    date: fmt(sp.daysAgo),
+                    note: 'Örnek veri',
+                    scores,
+                    totalD: sum.totalD, totalY: sum.totalY,
+                    totalNet: Number(sum.totalNet.toFixed(2)),
+                    lgsScore: Number(sum.lgsScore.toFixed(2))
+                };
+            });
+            stu.practices = [
+                { id: 'smp_p1', date: fmt(4), subject: 'turkce', topic: 'Fiilimsiler', d: 34, y: 4 },
+                { id: 'smp_p2', date: fmt(4), subject: 'matematik', topic: 'Üslü İfadeler', d: 28, y: 7 },
+                { id: 'smp_p3', date: fmt(3), subject: 'turkce', topic: 'Parçada Anlam', d: 42, y: 3 },
+                { id: 'smp_p4', date: fmt(3), subject: 'fen', topic: 'Basınç', d: 30, y: 5 },
+                { id: 'smp_p5', date: fmt(2), subject: 'turkce', topic: 'Sözel Mantık ve Muhakeme', d: 22, y: 3 },
+                { id: 'smp_p6', date: fmt(2), subject: 'inkilap', topic: 'Millî Uyanış: Bağımsızlık Yolunda Atılan Adımlar', d: 25, y: 2 },
+                { id: 'smp_p7', date: fmt(1), subject: 'matematik', topic: 'Kareköklü İfadeler', d: 32, y: 6 },
+                { id: 'smp_p8', date: fmt(1), subject: 'ingilizce', topic: 'Teen Life', d: 24, y: 1 },
+                { id: 'smp_p9', date: fmt(0), subject: 'turkce', topic: 'Cümlenin Ögeleri', d: 36, y: 4 },
+                { id: 'smp_p10', date: fmt(0), subject: 'din', topic: 'Kader İnancı', d: 20, y: 1 }
+            ];
+            await persistStudent(stu);
+            renderDashboard();
+            showToast('✓ 6 denemelik örnek LGS verisi yüklendi!');
+        };
+
+        window.resetStudentData = async function() {
+            const stu = getStudent();
+            if (!stu || !confirm('Tüm deneme ve soru çözümü kayıtlarınız silinecek. Emin misiniz?')) return;
+            stu.exams = [];
+            stu.practices = [];
+            await persistStudent(stu);
+            renderDashboard();
+            showToast('Veriler sıfırlandı.');
+        };
+
+        window.deleteExam = async function(id) {
+            const stu = getStudent();
+            if (!stu) return;
+            stu.exams = (stu.exams || []).filter(x => x.id !== id);
+            await persistStudent(stu);
+            renderDashboard();
+        };
+
+        window.deletePractice = async function(id) {
+            const stu = getStudent();
+            if (!stu) return;
+            stu.practices = (stu.practices || []).filter(x => x.id !== id);
+            await persistStudent(stu);
+            renderDashboard();
+        };
+
+        // ============================================================
+        // 8. GRAFİKLER, KONULAR & TABLOLARIN ÇİZİMİ
+        // ============================================================
+        function getFilteredData(stu) {
+            const sub = document.getElementById('filterSubject').value;
+            const range = document.getElementById('filterRange').value;
+            let exams = (stu.exams || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+            let practices = (stu.practices || []).slice();
+
+            if (range === '7' || range === '30') {
+                const cut = new Date();
+                cut.setDate(cut.getDate() - Number(range));
+                const cutStr = cut.toISOString().slice(0,10);
+                exams = exams.filter(e => e.date >= cutStr);
+                practices = practices.filter(p => p.date >= cutStr);
+            } else if (range === 'last5') {
+                exams = exams.slice(-5);
+            }
+            if (sub !== 'all') {
+                practices = practices.filter(p => p.subject === sub);
+            }
+            return { exams, practices, sub };
+        }
+
+        function renderDashboard() {
+            const stu = getStudent();
+            if (!stu) return;
+
+            document.getElementById('targetScoreInput').value = stu.targetScore || 450;
+            document.getElementById('dailyTargetInput').value = stu.dailyTarget || 100;
+
+            const allExams = stu.exams || [];
+            const allPracs = stu.practices || [];
+            const isEmpty = allExams.length === 0 && allPracs.length === 0;
+
+            document.getElementById('emptyWelcomeBanner').classList.toggle('hidden', !isEmpty);
+            document.getElementById('dataStatusPill').textContent = isEmpty ? 'Henüz veri girilmedi' : `${allExams.length} Deneme • ${allPracs.length} Soru Kaydı`;
+
+            const { exams, practices, sub } = getFilteredData(stu);
+
+            // KPI Kartları
+            const target = stu.targetScore || 450;
+            const dailyT = stu.dailyTarget || 100;
+            if (exams.length > 0) {
+                const last = exams[exams.length - 1];
+                const avgNet = exams.reduce((a,b) => a + (Number(b.totalNet)||0), 0) / exams.length;
+                const diff = (last.lgsScore - target).toFixed(1);
+                document.getElementById('kpiScoreVal').textContent = last.lgsScore.toFixed(2);
+                document.getElementById('kpiScoreBadge').textContent = Number(diff) >= 0 ? `+${diff} hedef üstü` : `${diff} hedefe kalan`;
+                document.getElementById('kpiNetVal').textContent = avgNet.toFixed(2);
+                document.getElementById('kpiNetBadge').textContent = `${exams.length} Deneme`;
+
+                // En güçlü & odak ders
+                const pcts = SUBJECTS.map(s => {
+                    const avgS = exams.reduce((a,e) => a + (Number(e.scores?.[s.key]?.net)||0), 0) / exams.length;
+                    return { name: s.name, pct: (avgS / s.maxQ) * 100 };
+                }).sort((a,b) => b.pct - a.pct);
+                document.getElementById('kpiBestVal').innerHTML = `<span class="text-emerald-700">${pcts[0].name}</span> <span class="text-xs font-semibold text-slate-400">(%${pcts[0].pct.toFixed(0)})</span>`;
+                document.getElementById('kpiBestSub').textContent = `Odak ders: ${pcts[pcts.length-1].name} (%${pcts[pcts.length-1].pct.toFixed(0)})`;
+            } else {
+                document.getElementById('kpiScoreVal').textContent = '—';
+                document.getElementById('kpiScoreBadge').textContent = 'Veri bekleniyor';
+                document.getElementById('kpiNetVal').textContent = '—';
+                document.getElementById('kpiNetBadge').textContent = '0 Deneme';
+                document.getElementById('kpiBestVal').textContent = '—';
+                document.getElementById('kpiBestSub').textContent = 'Ders bazlı net yüzdesine göre';
+            }
+            document.getElementById('kpiScoreSub').textContent = `Hedef puan: ${target} puan`;
+
+            const totalSolved = practices.reduce((a,p) => a + (Number(p.d)||0) + (Number(p.y)||0), 0);
+            document.getElementById('kpiQVal').textContent = totalSolved;
+            document.getElementById('kpiQSub').textContent = `Günlük hedef: ${dailyT} soru`;
+            document.getElementById('dailyChartTotalBadge').textContent = `Toplam ${totalSolved} soru`;
+
+            renderTrendChart(exams, target);
+            renderSubjectChart(exams);
+            renderDailyChart(practices, dailyT);
+            renderTopicMastery(stu);
+            renderLogTables();
+        }
+
+        function renderTrendChart(exams, target) {
+            const emptyEl = document.getElementById('trendEmptyState');
+            if (charts.trend) { charts.trend.destroy(); charts.trend = null; }
+            if (!exams.length) { emptyEl.classList.remove('hidden'); return; }
+            emptyEl.classList.add('hidden');
+
+            const metric = document.getElementById('chartMetricSelect').value;
+            const labels = exams.map(e => e.name);
+            const values = exams.map(e => metric === 'net' ? e.totalNet : e.lgsScore);
+            const bandLow = values.map(() => metric === 'net' ? Math.max(0, (target-194.7)/305.3*90 - 5) : Math.max(100, target - 15));
+            const bandHigh = values.map(() => metric === 'net' ? Math.min(90, (target-194.7)/305.3*90 + 5) : Math.min(500, target + 15));
+
+            charts.trend = new Chart(document.getElementById('trendChartCanvas'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Hedef Üst', data: bandHigh, borderColor: 'transparent', backgroundColor: 'rgba(16, 185, 129, 0.14)', fill: '+1', pointRadius: 0 },
+                        { label: 'Hedef Alt', data: bandLow, borderColor: 'transparent', backgroundColor: 'rgba(16, 185, 129, 0.14)', fill: false, pointRadius: 0 },
+                        {
+                            label: metric === 'net' ? 'Toplam Net' : 'Tahmini LGS Puanı',
+                            data: values,
+                            borderColor: '#0F766E',
+                            backgroundColor: '#0F766E',
+                            borderWidth: 3,
+                            tension: 0.25,
+                            pointRadius: 5,
+                            pointHoverRadius: 7
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { suggestedMin: metric === 'net' ? 30 : 250, suggestedMax: metric === 'net' ? 90 : 500, grid: { color: '#EEF2F2' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function renderSubjectChart(exams) {
+            const emptyEl = document.getElementById('subjectEmptyState');
+            if (charts.subject) { charts.subject.destroy(); charts.subject = null; }
+            if (!exams.length) { emptyEl.classList.remove('hidden'); return; }
+            emptyEl.classList.add('hidden');
+
+            const avgs = SUBJECTS.map(s => {
+                const avg = exams.reduce((a,e) => a + (Number(e.scores?.[s.key]?.net)||0), 0) / exams.length;
+                return Number(((avg / s.maxQ) * 100).toFixed(1));
+            });
+            const colors = avgs.map(p => p >= 80 ? '#15803D' : p >= 60 ? '#0D9488' : p >= 45 ? '#D97706' : '#BE123C');
+
+            charts.subject = new Chart(document.getElementById('subjectChartCanvas'), {
+                type: 'bar',
+                data: {
+                    labels: SUBJECTS.map(s => s.short),
+                    datasets: [{ label: 'Başarı %', data: avgs, backgroundColor: colors, borderRadius: 8 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { min: 0, max: 100, ticks: { callback: v => '%' + v } }, x: { grid: { display: false } } }
+                }
+            });
+        }
+
+        function renderDailyChart(practices, dailyTarget) {
+            const emptyEl = document.getElementById('dailyEmptyState');
+            if (charts.daily) { charts.daily.destroy(); charts.daily = null; }
+            if (!practices.length) { emptyEl.classList.remove('hidden'); return; }
+            emptyEl.classList.add('hidden');
+
+            const dates = [...new Set(practices.map(p => p.date))].sort();
+            const datasets = SUBJECTS.map(s => ({
+                label: s.name,
+                backgroundColor: s.color,
+                borderRadius: 4,
+                data: dates.map(dt => practices.filter(p => p.date === dt && p.subject === s.key).reduce((a,b) => a + (Number(b.d)||0) + (Number(b.y)||0), 0))
+            }));
+            datasets.push({
+                type: 'line',
+                label: 'Günlük Hedef',
+                data: dates.map(() => dailyTarget),
+                borderColor: '#0F766E',
+                borderDash: [6, 5],
+                borderWidth: 2,
+                pointRadius: 0
+            });
+
+            charts.daily = new Chart(document.getElementById('dailyQuestionsCanvas'), {
+                type: 'bar',
+                data: { labels: dates, datasets },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true } }
+                }
+            });
+        }
+
+        window.selectTopicSubject = function(key) {
+            activeTopicSubject = key;
+            renderTopicMastery(getStudent());
+        };
+
+        function renderTopicMastery(stu) {
+            if (!stu) return;
+            document.getElementById('topicSubjectTabs').innerHTML = SUBJECTS.map(s => `
+                <button onclick="selectTopicSubject('${s.key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${s.key === activeTopicSubject ? 'bg-[#0F766E] text-white' : 'bg-white border border-[#DCE6E6] text-slate-600 hover:border-[#0F766E]'}">
+                    ${s.name === 'T.C. İnkılap Tarihi' ? 'İnkılap' : s.name === 'Fen Bilimleri' ? 'Fen' : s.name}
+                </button>
+            `).join('');
+
+            const topics = TOPICS_BY_SUBJECT[activeTopicSubject] || [];
+            const pracs = (stu.practices || []).filter(p => p.subject === activeTopicSubject);
+
+            document.getElementById('topicMasteryGrid').innerHTML = topics.map(topic => {
+                const items = pracs.filter(p => p.topic === topic);
+                const d = items.reduce((a,b) => a + (Number(b.d)||0), 0);
+                const y = items.reduce((a,b) => a + (Number(b.y)||0), 0);
+                const tot = d + y;
+                const pct = tot ? Math.round((d / tot) * 100) : 0;
+
+                let statusLabel = 'Henüz çözülmedi', badgeCls = 'bg-[#EFF7F6] text-[#0F766E]', barCls = 'bg-slate-300';
+                if (tot > 0) {
+                    if (pct >= 85) { statusLabel = 'Güçlü'; badgeCls = 'bg-emerald-50 text-emerald-700'; barCls = 'bg-emerald-600'; }
+                    else if (pct >= 70) { statusLabel = 'Dengeli'; badgeCls = 'bg-teal-50 text-teal-700'; barCls = 'bg-teal-600'; }
+                    else if (pct >= 50) { statusLabel = 'Gelişmeli'; badgeCls = 'bg-amber-50 text-amber-700'; barCls = 'bg-amber-500'; }
+                    else { statusLabel = 'Tekrar Gerekli'; badgeCls = 'bg-rose-50 text-rose-700'; barCls = 'bg-rose-600'; }
+                }
+
+                return `
+                    <div class="p-4 rounded-2xl bg-[#F8FAFA] border border-[#DCE6E6] flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="text-xs font-extrabold text-slate-800 leading-snug">${esc(topic)}</div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls} shrink-0">${statusLabel}</span>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold mb-1.5">
+                                <span>${tot} soru (${d}D / ${y}Y)</span>
+                                <span>${tot ? '%' + pct : '—'}</span>
+                            </div>
+                            <div class="h-1.5 rounded-full bg-[#DCE6E6] overflow-hidden">
+                                <div class="h-full ${barCls} rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.switchLogTab = function(tab) {
+            activeLogTab = tab;
+            document.getElementById('logTabExams').className = tab === 'exams' ? 'pb-2.5 border-b-2 border-[#0F766E] text-[#0F766E]' : 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+            document.getElementById('logTabPractices').className = tab === 'practices' ? 'pb-2.5 border-b-2 border-[#0F766E] text-[#0F766E]' : 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+            document.getElementById('logExamsTable').classList.toggle('hidden', tab !== 'exams');
+            document.getElementById('logPracticesTable').classList.toggle('hidden', tab !== 'practices');
+        };
+
+        window.renderLogTables = function() {
+            const stu = getStudent();
+            if (!stu) return;
+            const q = (document.getElementById('logSearchInput').value || '').toLocaleLowerCase('tr').trim();
+            const exams = (stu.exams || []).filter(e => !q || e.name.toLocaleLowerCase('tr').includes(q)).slice().reverse();
+            const pracs = (stu.practices || []).filter(p => !q || p.topic.toLocaleLowerCase('tr').includes(q) || p.subject.toLocaleLowerCase('tr').includes(q));
+
+            document.getElementById('logTabExams').textContent = `Deneme Sınavları (${(stu.exams||[]).length})`;
+            document.getElementById('logTabPractices').textContent = `Soru & Konu Kayıtları (${(stu.practices||[]).length})`;
+
+            document.getElementById('logExamsTbody').innerHTML = exams.length ? exams.map(e => `
+                <tr class="hover:bg-[#F8FAFA]">
+                    <td class="py-2.5 px-3">${esc(e.date)}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-800">${esc(e.name)}</td>
+                    <td class="py-2.5 px-3">${e.scores?.turkce?.net ?? 0}</td>
+                    <td class="py-2.5 px-3">${e.scores?.matematik?.net ?? 0}</td>
+                    <td class="py-2.5 px-3">${e.scores?.fen?.net ?? 0}</td>
+                    <td class="py-2.5 px-3">${e.scores?.inkilap?.net ?? 0}</td>
+                    <td class="py-2.5 px-3">${e.scores?.din?.net ?? 0}</td>
+                    <td class="py-2.5 px-3">${e.scores?.ingilizce?.net ?? 0}</td>
+                    <td class="py-2.5 px-3 font-extrabold text-[#0F766E]">${e.totalNet}</td>
+                    <td class="py-2.5 px-3 font-extrabold">${e.lgsScore}</td>
+                    <td class="py-2.5 px-3 text-right"><button onclick="deleteExam('${esc(e.id)}')" class="text-rose-600 hover:underline font-bold">Sil</button></td>
+                </tr>
+            `).join('') : `<tr><td colspan="11" class="py-6 text-center text-slate-500">Deneme sınavı kaydı bulunamadı.</td></tr>`;
+
+            document.getElementById('logPracticesTbody').innerHTML = pracs.length ? pracs.map(p => {
+                const subName = SUBJECTS.find(s => s.key === p.subject)?.name || p.subject;
+                const tot = (Number(p.d)||0) + (Number(p.y)||0);
+                const acc = tot ? Math.round((p.d / tot) * 100) : 0;
+                return `
+                    <tr class="hover:bg-[#F8FAFA]">
+                        <td class="py-2.5 px-3">${esc(p.date)}</td>
+                        <td class="py-2.5 px-3 font-bold">${esc(subName)}</td>
+                        <td class="py-2.5 px-3">${esc(p.topic)}</td>
+                        <td class="py-2.5 px-3 font-bold">${tot}</td>
+                        <td class="py-2.5 px-3 text-emerald-700 font-bold">${p.d}</td>
+                        <td class="py-2.5 px-3 text-rose-700 font-bold">${p.y}</td>
+                        <td class="py-2.5 px-3 font-extrabold">%${acc}</td>
+                        <td class="py-2.5 px-3">${acc >= 80 ? 'Güçlü' : acc >= 60 ? 'Dengeli' : 'Tekrar'}</td>
+                        <td class="py-2.5 px-3 text-right"><button onclick="deletePractice('${esc(p.id)}')" class="text-rose-600 hover:underline font-bold">Sil</button></td>
+                    </tr>`;
+            }).join('') : `<tr><td colspan="9" class="py-6 text-center text-slate-500">Soru çözümü kaydı bulunamadı.</td></tr>`;
+        };
+
+        // CSV Dışa / İçe Aktarma
+        function triggerCsvDownload(filename, rows) {
+            const txt = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g,'""') + '"').join(',')).join('\n');
+            const blob = new Blob([txt], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        window.exportStudentCsv = function() {
+            const stu = getStudent();
+            if (!stu) return;
+            const rows = [['Tarih','Deneme','TR Net','MAT Net','FEN Net','INK Net','DIN Net','ING Net','Toplam Net','Tahmini LGS']];
+            (stu.exams || []).forEach(e => {
+                rows.push([e.date, e.name, e.scores?.turkce?.net||0, e.scores?.matematik?.net||0, e.scores?.fen?.net||0, e.scores?.inkilap?.net||0, e.scores?.din?.net||0, e.scores?.ingilizce?.net||0, e.totalNet, e.lgsScore]);
+            });
+            triggerCsvDownload(`lgs-denemeler-${slug(stu.name)}.csv`, rows);
+        };
+
+        window.exportTeacherAllCsv = function() {
+            const rows = [['Ad Soyad','Sınıf','Deneme Sayısı','Son LGS Puanı','Ortalama Net','Çözülen Soru']];
+            Object.values(studentsMap).forEach(s => {
+                const ex = s.exams || [], pr = s.practices || [];
+                const last = ex.length ? ex[ex.length-1].lgsScore : '';
+                const avg = ex.length ? (ex.reduce((a,b) => a + (Number(b.totalNet)||0), 0)/ex.length).toFixed(2) : '';
+                const q = pr.reduce((a,b) => a + (Number(b.d)||0) + (Number(b.y)||0), 0);
+                rows.push([s.name, s.cls, ex.length, last, avg, q]);
+            });
+            triggerCsvDownload(`lgs-sinif-ozeti-${todayIso()}.csv`, rows);
+        };
+
+        window.downloadSampleCsvTemplate = function() {
+            const rows = [
+                ['Tarih','Deneme','TR_D','TR_Y','MAT_D','MAT_Y','FEN_D','FEN_Y','INK_D','INK_Y','DIN_D','DIN_Y','ING_D','ING_Y'],
+                [todayIso(),'Örnek Deneme 1',18,2,15,3,17,2,9,1,10,0,9,1]
+            ];
+            triggerCsvDownload('ornek-lgs-sablon.csv', rows);
+        };
+
+        window.handleBulkFileImport = async function(ev) {
+            const file = ev.target.files?.[0];
+            ev.target.value = '';
+            const stu = getStudent();
+            if (!file || !stu) return;
+
+            const text = await file.text();
+            try {
+                if (file.name.endsWith('.json')) {
+                    const data = JSON.parse(text);
+                    if (Array.isArray(data.exams)) stu.exams = [...(stu.exams||[]), ...data.exams];
+                    if (Array.isArray(data.practices)) stu.practices = [...(stu.practices||[]), ...data.practices];
+                } else {
+                    const lines = text.trim().split(/\r?\n/).slice(1);
+                    lines.forEach((line, idx) => {
+                        const cols = line.split(',').map(c => c.replace(/^"|"$/g,'').trim());
+                        if (cols.length >= 14) {
+                            const vals = { turkce:[cols[2],cols[3]], matematik:[cols[4],cols[5]], fen:[cols[6],cols[7]], inkilap:[cols[8],cols[9]], din:[cols[10],cols[11]], ingilizce:[cols[12],cols[13]] };
+                            const scores = {};
+                            SUBJECTS.forEach(s => { const d=Number(vals[s.key][0])||0, y=Number(vals[s.key][1])||0; scores[s.key]={d,y,net:Number(calcNet(d,y).toFixed(2))}; });
+                            const sum = calcExamSummary(scores);
+                            stu.exams = stu.exams || [];
+                            stu.exams.push({ id:'imp_'+Date.now()+'_'+idx, date: cols[0]||todayIso(), name: cols[1]||'İçe Aktarılan Deneme', scores, totalD:sum.totalD, totalY:sum.totalY, totalNet:Number(sum.totalNet.toFixed(2)), lgsScore:Number(sum.lgsScore.toFixed(2)) });
+                        }
+                    });
+                }
+                await persistStudent(stu);
+                renderDashboard();
+                showToast('✓ Dosya başarıyla içe aktarıldı!');
+            } catch (err) {
+                showToast('Dosya formatı okunamadı.');
+            }
+        };
+
+        // ============================================================
+        // 9. BAŞLANGIÇ: CANLI FIREBASE DİNLEYİCİ
+        // ============================================================
+        (async function boot() {
+            if (cloudReady && db) {
+                document.getElementById('cloudStatusBadge').classList.remove('hidden');
+                document.getElementById('cloudStatusBadge').classList.add('inline-flex');
+                try {
+                    db.collection('lgs_students').onSnapshot(snap => {
+                        const map = {};
+                        snap.docs.forEach(d => { map[d.id] = d.data(); });
+                        studentsMap = map;
+                        if (currentRole === 'teacher' && !currentStudentId) renderTeacherTable();
+                        else if (!currentRole) renderLoginRoster();
+                    }, () => {
+                        cloudReady = false;
+                        loadLocal();
+                        renderLoginRoster();
+                    });
+                } catch (e) {
+                    cloudReady = false;
+                    loadLocal();
+                    renderLoginRoster();
+                }
+            } else {
+                loadLocal();
+                renderLoginRoster();
+            }
+        })();
+    })();
+    </script>
+</body>
+</html>

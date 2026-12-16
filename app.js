@@ -114,6 +114,13 @@ const educationalGames = {
         desc: "Kelime Avcıları, Hikâye Tamamlama, Kelime Zinciri ve Kelime Tamamlama etkinlikleriyle iki arkadaşın aynı ekranda yarışabildiği 4'ü 1 arada Türkçe oyun alanı.",
         url: "turkce-oyun-meydani.html",
         frameTitle: "Türkçe Oyun Meydanı — 4'ü 1 Arada Yarışma Ekranı"
+    },
+    fiilimsi: {
+        title: "🏹 LGS Fiilimsi Avı",
+        badge: "8. Sınıf • LGS Dil Bilgisi",
+        desc: "Cümledeki vurgulanmış fiilimsinin türünü (isim-fiil, sıfat-fiil veya zarf-fiil) hızlıca tespit edip puan toplayabileceğiniz etkileşimli LGS hazırlık oyunu.",
+        url: "lgs-fiilimsi-av-oyunu.html",
+        frameTitle: "LGS Fiilimsi Avı — Oyun Ekranı"
     }
 };
 
@@ -135,13 +142,15 @@ const siteSearchIndex = [
     { type: "Video Ders", icon: "🎬", title: "Büyük Harflerin Şarkısı (Tanıtım)", keywords: "büyük harfler tanıtım şarkı", action: () => openSiteVideo('_Q3ZbMq8Oew', 'Büyük Harflerin Şarkısı (Tanıtım)', 'Büyük Harflerin Şarkısı ders videomuzun tanıtımı.') },
     { type: "Video Ders", icon: "🎬", title: "8. Sınıflar İçin 3 Adımda Fiilimsiler (Tanıtım)", keywords: "fiilimsiler 8. sınıf tanıtım", action: () => openSiteVideo('qeL9oy8UTu0', '8. Sınıflar İçin 3 Adımda Fiilimsiler (Tanıtım)', 'Fiilimsiler hiç bu kadar kolay olmamıştı! 3 Adımda Fiilimsiler tanıtımı.') },
 
-    // 4 Eğitici Oyun
+    // 5 Eğitici Oyun
     { type: "Türkçe Oyunu", icon: "🎯", title: "Genel Anlamlı Kelimeler Macerası", keywords: "oyun genel özel anlamlı kelimeler sözcükte anlam 5 6 sınıf", action: () => { switchGame('genel'); scrollToSection('oyunlar'); } },
     { type: "Türkçe Oyunu", icon: "📖", title: "Özet Çıkarma Macerası — Hikâye Oyunu", keywords: "oyun özet çıkarma hikaye metin paragraf", action: () => { switchGame('ozet'); scrollToSection('oyunlar'); } },
     { type: "Türkçe Oyunu", icon: "🧩", title: "Boşluğu Doldur: Deyim & Atasözü Ustası", keywords: "oyun deyim atasözü boşluk doldur söz varlığı", action: () => { switchGame('deyim'); scrollToSection('oyunlar'); } },
     { type: "Türkçe Oyunu", icon: "🏆", title: "Türkçe Oyun Meydanı (4'ü 1 Arada Yarışma)", keywords: "oyun meydanı kelime avcıları hikaye tamamlama kelime zinciri kelime tamamlama 5. sınıf 2 kişilik yarışma", action: () => { switchGame('meydan'); scrollToSection('oyunlar'); } },
+    { type: "Türkçe Oyunu", icon: "🏹", title: "LGS Fiilimsi Avı", keywords: "oyun fiilimsi eylemsi isim fiil sıfat fiil zarf fiil 8. sınıf lgs", action: () => { switchGame('fiilimsi'); scrollToSection('oyunlar'); } },
 
     // Dijital Araçlar & Portallar
+    { type: "Performans Paneli", icon: "📊", title: "LGS Deneme ve Soru Takip Kontrol Paneli (Şifreli)", keywords: "lgs kontrol paneli deneme net puan soru takip grafik şifreli öğrenci öğretmen", action: () => { window.location.href = 'lgs-kontrol-paneli.html'; } },
     { type: "Akıllı Tahta Aracı", icon: "📲", title: "Tahtaya At (Telefondan Fotoğraf, PDF, Video Gönder)", keywords: "tahtaya at qr fotoğraf pdf video akıllı tahta telefon", action: () => { window.location.href = 'tahtaya-at.html'; } },
     { type: "Okuma Portalı", icon: "📚", title: "Okuma Yolculuğum (Öğrenci & Öğretmen Takip)", keywords: "okuma yolculuğum kitap rafı rozet takip hedef", action: () => scrollToSection('okuma-yolculugum') },
     { type: "Sınıf Aracı", icon: "🎯", title: "Rastgele Öğrenci Seçici (Sözlü & Tahta Çarkı)", keywords: "rastgele öğrenci seçici çark kura sınıf araçları", action: () => openClassTool('picker') },
