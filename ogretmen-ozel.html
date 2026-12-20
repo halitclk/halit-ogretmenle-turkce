@@ -132,8 +132,19 @@
     <!-- =========================================================== -->
     <!-- 2. ÖĞRETMEN ÖZEL ÇALIŞMA ALANI                              -->
     <!-- =========================================================== -->
-    <main id="workspaceView" class="hidden max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 space-y-8 flex-1">
+    <main id="workspaceView" class="hidden max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 space-y-7 flex-1">
 
+        <!-- ÇALIŞMA ALANI SEKMELERİ -->
+        <div class="flex flex-wrap gap-2 p-1.5 rounded-2xl bg-[#F6ECD4]/70 dark:bg-slate-800/80 border border-[#EADBB5] dark:border-slate-700 w-fit">
+            <button type="button" id="wsTabGames" onclick="switchWorkspaceTab('games')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#1A1815] dark:bg-amber-600 text-white shadow-sm transition-all flex items-center gap-2">
+                <span>🎮</span> Ders Oyunları &amp; Uygulamalar
+            </button>
+            <button type="button" id="wsTabHomework" onclick="switchWorkspaceTab('homework')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#6F6862] dark:text-slate-300 hover:text-[#1A1815] dark:hover:text-white transition-all flex items-center gap-2">
+                <span>📋</span> Ödev &amp; Araç-Gereç Kontrolü
+            </button>
+        </div>
+
+        <div id="gamesPanel" class="space-y-8">
         <!-- Üst Hoşgeldin & Ekleme Butonu -->
         <div class="paper-card p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 bg-[#FFFDF7] dark:bg-slate-800 border-2 border-[#E0C989] dark:border-amber-700/60">
             <div>
@@ -260,6 +271,117 @@
                 </form>
             </details>
         </div>
+        </div> <!-- /gamesPanel -->
+
+        <!-- ======================================================= -->
+        <!-- 2B. ÖDEV VE ARAÇ-GEREÇ KONTROLÜ PANELİ                  -->
+        <!-- ======================================================= -->
+        <div id="homeworkPanel" class="hidden space-y-6">
+
+            <!-- Üst Kontrol Kartı -->
+            <div class="paper-card p-6 sm:p-7 bg-[#FFFDF7] dark:bg-slate-800 border-2 border-[#E0C989] dark:border-amber-700/60 space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFF3D6] dark:bg-amber-950/60 text-[#9A6F0F] dark:text-amber-300 text-xs font-extrabold mb-2">
+                            📋 Günlük Sınıf Takibi
+                        </span>
+                        <h2 class="text-2xl font-black text-[#1A1815] dark:text-white">Ödev &amp; Araç-Gereç Kontrolü</h2>
+                        <p class="text-xs sm:text-sm text-[#6F6862] dark:text-slate-300 font-semibold mt-1">
+                            Sınıfınızı seçin, e-Okul/Excel'den listeyi yapıştırın ve sadece eksiği olan öğrencileri tek tıkla işaretleyip Excel veya PDF olarak indirin.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 shrink-0">
+                        <button type="button" onclick="toggleHwPastePanel()" class="px-4 py-2.5 rounded-xl bg-[#C9962B] hover:bg-[#9A6F0F] text-white text-xs font-extrabold transition-colors flex items-center gap-1.5 shadow-sm">
+                            <i class="ph-bold ph-clipboard-text text-base"></i> Sınıf Listesi Yükle / Düzenle
+                        </button>
+                        <button type="button" onclick="exportHwCsv('day')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition-colors flex items-center gap-1.5 shadow-sm">
+                            <i class="ph-bold ph-file-xls text-base"></i> Bugünü Excel İndir
+                        </button>
+                        <button type="button" onclick="exportHwCsv('all')" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E4DED2] dark:border-slate-700 hover:border-emerald-600 text-[#1A1815] dark:text-white text-xs font-extrabold transition-colors flex items-center gap-1.5">
+                            <i class="ph-bold ph-table text-base text-emerald-600"></i> Tüm Tarihleri İndir
+                        </button>
+                        <button type="button" onclick="printHwReport()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-[#E4DED2] dark:border-slate-700 hover:border-[#9A6F0F] text-[#1A1815] dark:text-white text-xs font-extrabold transition-colors flex items-center gap-1.5">
+                            <i class="ph-bold ph-printer text-base text-[#9A6F0F] dark:text-amber-400"></i> PDF / Yazdır
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sınıf & Tarih Seçimi -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-[#E4DED2] dark:border-slate-700 items-end">
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#6F6862] dark:text-slate-300 mb-1">Sınıf Seçin</label>
+                        <div class="flex gap-1.5">
+                            <select id="hwClassSelect" onchange="onHwClassChange()" class="flex-1 px-3.5 py-2.5 rounded-xl border border-[#E4DED2] dark:border-slate-700 bg-[#FBFAF7] dark:bg-slate-900 text-sm font-extrabold text-[#1A1815] dark:text-white"></select>
+                            <button type="button" onclick="addNewHwClass()" title="Yeni Sınıf Ekle" class="px-3 py-2.5 rounded-xl bg-[#1A1815] dark:bg-amber-600 hover:bg-[#9A6F0F] text-white text-xs font-extrabold shrink-0">+</button>
+                            <button type="button" onclick="deleteSelectedHwClass()" title="Seçili Sınıfı Sil" class="px-3 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-extrabold shrink-0"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#6F6862] dark:text-slate-300 mb-1">Kontrol Tarihi</label>
+                        <input id="hwDateInput" type="date" onchange="renderHwTable()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DED2] dark:border-slate-700 bg-[#FBFAF7] dark:bg-slate-900 text-sm font-extrabold text-[#1A1815] dark:text-white">
+                    </div>
+                    <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 bg-[#FBFAF7] dark:bg-slate-900/70 px-4 py-2.5 rounded-xl border border-[#E4DED2] dark:border-slate-700">
+                        <div class="flex flex-wrap gap-3 text-xs font-extrabold">
+                            <span class="text-[#1A1815] dark:text-white">👥 <span id="hwStatTotal">0</span> Öğrenci</span>
+                            <span class="text-rose-600 dark:text-rose-400">❌ <span id="hwStatNoHw">0</span> Ödev Yok</span>
+                            <span class="text-amber-700 dark:text-amber-400">🎒 <span id="hwStatNoGear">0</span> Araç Eksik</span>
+                        </div>
+                        <span id="hwSaveStatus" class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-400">✓ Hazır</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kopyala - Yapıştır Sınıf Listesi Paneli -->
+            <div id="hwPastePanel" class="hidden paper-card p-6 space-y-4 border-2 border-[#C9962B]">
+                <div class="flex items-center justify-between border-b border-[#E4DED2] dark:border-slate-700 pb-3">
+                    <div>
+                        <h3 class="text-base font-black text-[#1A1815] dark:text-white">📋 Sınıf Listesini Kopyala &amp; Yapıştır</h3>
+                        <p class="text-xs text-[#6F6862] dark:text-slate-400 mt-0.5">e-Okul, Excel veya Word'den öğrenci isimlerini kopyalayıp aşağıya yapıştırın (her satıra 1 öğrenci). Başta okul numarası varsa otomatik temizlenir.</p>
+                    </div>
+                    <button type="button" onclick="toggleHwPastePanel(false)" class="text-xs font-extrabold text-[#6F6862] dark:text-slate-400 hover:text-[#1A1815] dark:hover:text-white">Kapat ✕</button>
+                </div>
+                <textarea id="hwPasteInput" rows="8" placeholder="Örnek:&#10;101 Ahmet Yılmaz&#10;102 Ayşe Demir&#10;Zeynep Kaya&#10;Mehmet Can..."
+                          class="w-full p-4 rounded-2xl border-2 border-[#E4DED2] dark:border-slate-700 bg-[#FBFAF7] dark:bg-slate-900 text-sm font-bold text-[#1A1815] dark:text-white focus:border-[#C9962B] focus:outline-none"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <span class="text-[11px] font-bold text-[#6F6862] dark:text-slate-400">İpucu: Yeni liste kaydettiğinizde önceki günlerin işaretleme geçmişi korunur.</span>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="toggleHwPastePanel(false)" class="px-4 py-2 rounded-xl border border-[#E4DED2] dark:border-slate-700 text-xs font-extrabold text-[#6F6862] dark:text-slate-300">Vazgeç</button>
+                        <button type="button" onclick="saveHwPasteList()" class="px-5 py-2.5 rounded-xl bg-[#1A1815] dark:bg-amber-600 hover:bg-[#9A6F0F] text-white text-xs font-extrabold">✓ Listeyi Sınıfa Kaydet</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Öğrenci Kontrol Tablosu -->
+            <div class="paper-card overflow-hidden">
+                <div class="px-5 py-3.5 bg-[#FBFAF7] dark:bg-slate-900/60 border-b border-[#E4DED2] dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs font-extrabold text-[#6F6862] dark:text-slate-300">
+                        Seçili Gün: <span id="hwDateLabel" class="text-[#1A1815] dark:text-white">—</span>
+                        <span class="ml-2 text-[11px] font-semibold">(Varsayılan olarak herkes tam kabul edilir; yalnızca eksiği olanları işaretleyin.)</span>
+                    </div>
+                    <button type="button" onclick="markAllOkForDate()" class="px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold hover:bg-emerald-100 transition-colors">
+                        ✅ Tümünü Tam İşaretle
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-[#E4DED2] dark:border-slate-700 bg-[#F6ECD4]/40 dark:bg-slate-900/40 text-[11px] font-black uppercase tracking-wider text-[#6F6862] dark:text-slate-300">
+                                <th class="py-3 px-4 w-10">#</th>
+                                <th class="py-3 px-4">Öğrenci Adı Soyadı &amp; Dönem Özeti</th>
+                                <th class="py-3 px-4 whitespace-nowrap">Tarih</th>
+                                <th class="py-3 px-4 text-center whitespace-nowrap">Ödev Yok</th>
+                                <th class="py-3 px-4 text-center whitespace-nowrap">Araç-Gereç Eksik</th>
+                                <th class="py-3 px-4">Not (İsteğe bağlı)</th>
+                                <th class="py-3 px-3 text-right">Sil</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hwTableBody" class="divide-y divide-[#E4DED2]/70 dark:divide-slate-700/70 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div> <!-- /homeworkPanel -->
 
     </main>
 
@@ -356,14 +478,40 @@
         };
 
         // Depolama
+        let hwClasses = []; // { id, itemType: 'homework_class', name, students: [], records: { 'YYYY-MM-DD': { studentName: { noHw, noGear, note } } }, updatedAt }
+        const DEFAULT_CLASS_NAMES = ['5-A', '5-B', '6-A', '6-B', '7-A', '7-B', '8-A', '8-B'];
+        let selectedHwClassId = null;
+
+        function ensureDefaultHwClasses() {
+            if (!hwClasses.length) {
+                hwClasses = DEFAULT_CLASS_NAMES.map((name, idx) => ({
+                    id: 'hw_class_' + name.replace(/[^a-zA-Z0-9]/g, ''),
+                    itemType: 'homework_class',
+                    name,
+                    students: [],
+                    records: {},
+                    createdAt: Date.now() + idx,
+                    updatedAt: Date.now()
+                }));
+            }
+            if (!selectedHwClassId || !hwClasses.some(c => c.id === selectedHwClassId)) {
+                selectedHwClassId = hwClasses[0].id;
+            }
+        }
+
         function loadLocal() {
             try {
                 const d = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-                if (d) { teacherHash = d.hash || null; itemsList = d.items || []; }
+                if (d) {
+                    teacherHash = d.hash || null;
+                    itemsList = d.items || [];
+                    hwClasses = d.hwClasses || [];
+                }
             } catch (e) {}
+            ensureDefaultHwClasses();
         }
         function saveLocal() {
-            try { localStorage.setItem(LS_KEY, JSON.stringify({ hash: teacherHash, items: itemsList })); } catch (e) {}
+            try { localStorage.setItem(LS_KEY, JSON.stringify({ hash: teacherHash, items: itemsList, hwClasses })); } catch (e) {}
         }
         async function fetchTeacherHash() {
             if (cloudReady && db) {
@@ -439,7 +587,10 @@
             document.getElementById('loginView').classList.add('hidden');
             document.getElementById('workspaceView').classList.remove('hidden');
             document.getElementById('logoutBtn').classList.remove('hidden');
+            initHwDate();
             renderItemsGrid();
+            renderHwClassSelect();
+            renderHwTable();
         }
 
         window.logoutTeacher = function() {
@@ -688,6 +839,385 @@
         };
         syncThemeIcon();
 
+        // ===========================================================
+        // ÇALIŞMA ALANI SEKMELERİ & ÖDEV / ARAÇ-GEREÇ KONTROLÜ
+        // ===========================================================
+        window.switchWorkspaceTab = function(tab) {
+            const isHw = tab === 'homework';
+            document.getElementById('gamesPanel').classList.toggle('hidden', isHw);
+            document.getElementById('homeworkPanel').classList.toggle('hidden', !isHw);
+
+            const activeCls = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#1A1815] dark:bg-amber-600 text-white shadow-sm transition-all flex items-center gap-2';
+            const idleCls = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-[#6F6862] dark:text-slate-300 hover:text-[#1A1815] dark:hover:text-white transition-all flex items-center gap-2';
+            document.getElementById('wsTabGames').className = isHw ? idleCls : activeCls;
+            document.getElementById('wsTabHomework').className = isHw ? activeCls : idleCls;
+
+            if (isHw) {
+                initHwDate();
+                renderHwClassSelect();
+                renderHwTable();
+            }
+        };
+
+        function getTodayStr() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDateTr(iso) {
+            if (!iso || !iso.includes('-')) return iso || '';
+            const [y, m, d] = iso.split('-');
+            return `${d}.${m}.${y}`;
+        }
+
+        function initHwDate() {
+            const inp = document.getElementById('hwDateInput');
+            if (inp && !inp.value) inp.value = getTodayStr();
+        }
+
+        function getActiveHwClass() {
+            ensureDefaultHwClasses();
+            return hwClasses.find(c => c.id === selectedHwClassId) || hwClasses[0];
+        }
+
+        async function saveHwClass(clsObj) {
+            clsObj.updatedAt = Date.now();
+            const st = document.getElementById('hwSaveStatus');
+            if (st) st.textContent = '⏳ Kaydediliyor...';
+            saveLocal();
+            if (cloudReady && db) {
+                try {
+                    await db.collection('ogretmen_ozel').doc(clsObj.id).set(clsObj);
+                    if (st) st.textContent = '✓ Buluta kaydedildi';
+                } catch (e) {
+                    if (st) st.textContent = '⚠️ Yalnızca bu cihaza kaydedildi';
+                }
+            } else {
+                if (st) st.textContent = '✓ Cihaza kaydedildi';
+            }
+        }
+
+        function renderHwClassSelect() {
+            ensureDefaultHwClasses();
+            const sel = document.getElementById('hwClassSelect');
+            if (!sel) return;
+            sel.innerHTML = hwClasses.map(c =>
+                `<option value="${esc(c.id)}" ${c.id === selectedHwClassId ? 'selected' : ''}>${esc(c.name)} (${(c.students || []).length} öğrenci)</option>`
+            ).join('');
+        }
+
+        window.onHwClassChange = function() {
+            selectedHwClassId = document.getElementById('hwClassSelect').value;
+            renderHwTable();
+        };
+
+        window.addNewHwClass = async function() {
+            const raw = prompt('Yeni sınıf / şube adı girin (Örn: 6-C veya 8-D):');
+            if (!raw) return;
+            const name = raw.trim();
+            if (!name) return;
+            if (hwClasses.some(c => c.name.toLocaleLowerCase('tr') === name.toLocaleLowerCase('tr'))) {
+                showToast('Bu sınıf zaten listede var.');
+                return;
+            }
+            const clsObj = {
+                id: 'hw_class_' + Date.now(),
+                itemType: 'homework_class',
+                name,
+                students: [],
+                records: {},
+                createdAt: Date.now(),
+                updatedAt: Date.now()
+            };
+            hwClasses.push(clsObj);
+            selectedHwClassId = clsObj.id;
+            renderHwClassSelect();
+            renderHwTable();
+            await saveHwClass(clsObj);
+            showToast(`✓ "${name}" sınıfı eklendi.`);
+        };
+
+        window.deleteSelectedHwClass = async function() {
+            if (hwClasses.length <= 1) { showToast('En az 1 sınıf kalmalıdır.'); return; }
+            const cls = getActiveHwClass();
+            if (!confirm(`"${cls.name}" sınıfı ve kayıtları silinsin mi?`)) return;
+            hwClasses = hwClasses.filter(c => c.id !== cls.id);
+            selectedHwClassId = hwClasses[0].id;
+            saveLocal();
+            if (cloudReady && db) {
+                try { await db.collection('ogretmen_ozel').doc(cls.id).delete(); } catch (e) {}
+            }
+            renderHwClassSelect();
+            renderHwTable();
+            showToast('Sınıf silindi.');
+        };
+
+        window.toggleHwPastePanel = function(force) {
+            const p = document.getElementById('hwPastePanel');
+            const show = typeof force === 'boolean' ? force : p.classList.contains('hidden');
+            p.classList.toggle('hidden', !show);
+            if (show) {
+                const cls = getActiveHwClass();
+                document.getElementById('hwPasteInput').value = (cls.students || []).join('\n');
+                document.getElementById('hwPasteInput').focus();
+            }
+        };
+
+        function parseStudentLines(rawText) {
+            const seen = new Set();
+            const out = [];
+            String(rawText || '').split(/\r?\n/).forEach(line => {
+                // Başta okul no / sıra no / tab varsa temizle (örn: "104\tAhmet Yılmaz" veya "12. Ayşe Demir")
+                let clean = line.replace(/\t+/g, ' ').replace(/^\s*\d+[\.\-\)\s]+/, '').trim();
+                clean = clean.replace(/\s{2,}/g, ' ');
+                if (clean && !seen.has(clean.toLocaleLowerCase('tr'))) {
+                    seen.add(clean.toLocaleLowerCase('tr'));
+                    out.push(clean);
+                }
+            });
+            return out;
+        }
+
+        window.saveHwPasteList = async function() {
+            const raw = document.getElementById('hwPasteInput').value;
+            const list = parseStudentLines(raw);
+            if (!list.length) {
+                showToast('Lütfen en az bir öğrenci adı yapıştırın.');
+                return;
+            }
+            const cls = getActiveHwClass();
+            cls.students = list;
+            if (!cls.records) cls.records = {};
+            toggleHwPastePanel(false);
+            renderHwClassSelect();
+            renderHwTable();
+            await saveHwClass(cls);
+            showToast(`✓ ${cls.name} listesi (${list.length} öğrenci) kaydedildi!`);
+        };
+
+        function getStudentTotals(cls, studentName) {
+            let noHw = 0, noGear = 0;
+            const recs = cls.records || {};
+            Object.keys(recs).forEach(dt => {
+                const r = recs[dt] && recs[dt][studentName];
+                if (r) {
+                    if (r.noHw) noHw++;
+                    if (r.noGear) noGear++;
+                }
+            });
+            return { noHw, noGear };
+        }
+
+        window.renderHwTable = function() {
+            const cls = getActiveHwClass();
+            const dateIso = document.getElementById('hwDateInput').value || getTodayStr();
+            const dateTr = formatDateTr(dateIso);
+            document.getElementById('hwDateLabel').textContent = `${cls.name} • ${dateTr}`;
+
+            const students = cls.students || [];
+            const dayRecs = (cls.records && cls.records[dateIso]) || {};
+            const tbody = document.getElementById('hwTableBody');
+
+            let noHwCount = 0, noGearCount = 0;
+            students.forEach(s => {
+                if (dayRecs[s]?.noHw) noHwCount++;
+                if (dayRecs[s]?.noGear) noGearCount++;
+            });
+            document.getElementById('hwStatTotal').textContent = students.length;
+            document.getElementById('hwStatNoHw').textContent = noHwCount;
+            document.getElementById('hwStatNoGear').textContent = noGearCount;
+
+            if (!students.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="p-10 text-center space-y-3">
+                            <div class="text-3xl">📋</div>
+                            <div class="text-sm font-extrabold text-[#1A1815] dark:text-white">${esc(cls.name)} sınıfında henüz öğrenci listesi yok</div>
+                            <div class="text-xs text-[#6F6862] dark:text-slate-400">Yukarıdaki <strong>"Sınıf Listesi Yükle / Düzenle"</strong> butonuna basıp e-Okul veya Excel'den listeyi kopyala–yapıştır yapabilirsiniz.</div>
+                            <button type="button" onclick="toggleHwPastePanel(true)" class="mt-2 px-4 py-2 rounded-xl bg-[#C9962B] hover:bg-[#9A6F0F] text-white text-xs font-extrabold">Hemen Liste Yapıştır</button>
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = students.map((name, idx) => {
+                const r = dayRecs[name] || { noHw: false, noGear: false, note: '' };
+                const tot = getStudentTotals(cls, name);
+                const rowBg = (r.noHw || r.noGear) ? 'bg-rose-50/50 dark:bg-rose-950/20' : '';
+                return `
+                <tr class="hover:bg-[#FFFDF7] dark:hover:bg-slate-800/60 transition-colors ${rowBg}">
+                    <td class="py-3 px-4 text-xs font-extrabold text-[#6F6862] dark:text-slate-400">${idx + 1}</td>
+                    <td class="py-3 px-4">
+                        <div class="font-extrabold text-[#1A1815] dark:text-white">${esc(name)}</div>
+                        ${(tot.noHw || tot.noGear) ? `
+                            <div class="text-[11px] font-bold text-[#6F6862] dark:text-slate-400 mt-0.5">
+                                Dönem Toplamı: ${tot.noHw ? `<span class="text-rose-600 dark:text-rose-400">${tot.noHw} Ödev Yok</span>` : ''} ${tot.noHw && tot.noGear ? '•' : ''} ${tot.noGear ? `<span class="text-amber-700 dark:text-amber-400">${tot.noGear} Araç Eksik</span>` : ''}
+                            </div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-xs font-bold text-[#6F6862] dark:text-slate-400 whitespace-nowrap">${dateTr}</td>
+                    <td class="py-3 px-4 text-center">
+                        <button type="button" onclick="toggleHwFlag('${esc(name).replace(/'/g, "\\'")}', 'noHw')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${r.noHw ? 'bg-rose-600 text-white border-rose-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-[#6F6862] dark:text-slate-400 border-[#E4DED2] dark:border-slate-700 hover:border-rose-400'}">
+                            ${r.noHw ? '❌ Ödev Yok' : 'Tam'}
+                        </button>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <button type="button" onclick="toggleHwFlag('${esc(name).replace(/'/g, "\\'")}', 'noGear')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${r.noGear ? 'bg-amber-600 text-white border-amber-600 shadow-sm' : 'bg-white dark:bg-slate-900 text-[#6F6862] dark:text-slate-400 border-[#E4DED2] dark:border-slate-700 hover:border-amber-400'}">
+                            ${r.noGear ? '🎒 Eksik' : 'Tam'}
+                        </button>
+                    </td>
+                    <td class="py-3 px-4 min-w-[160px]">
+                        <input type="text" value="${esc(r.note || '')}" placeholder="Not ekle..."
+                               onchange="updateHwNote('${esc(name).replace(/'/g, "\\'")}', this.value)"
+                               class="w-full px-2.5 py-1.5 rounded-lg border border-[#E4DED2] dark:border-slate-700 bg-[#FBFAF7] dark:bg-slate-900 text-xs font-semibold text-[#1A1815] dark:text-white focus:border-[#C9962B] focus:outline-none">
+                    </td>
+                    <td class="py-3 px-3 text-right">
+                        <button type="button" onclick="removeHwStudent('${esc(name).replace(/'/g, "\\'")}')" title="Listeden Çıkar"
+                                class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs">
+                            <i class="ph-bold ph-x"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+        window.toggleHwFlag = async function(studentName, field) {
+            const cls = getActiveHwClass();
+            const dateIso = document.getElementById('hwDateInput').value || getTodayStr();
+            if (!cls.records) cls.records = {};
+            if (!cls.records[dateIso]) cls.records[dateIso] = {};
+            const cur = cls.records[dateIso][studentName] || { noHw: false, noGear: false, note: '' };
+            cur[field] = !cur[field];
+            if (!cur.noHw && !cur.noGear && !cur.note) delete cls.records[dateIso][studentName];
+            else cls.records[dateIso][studentName] = cur;
+            renderHwTable();
+            await saveHwClass(cls);
+        };
+
+        window.updateHwNote = async function(studentName, noteVal) {
+            const cls = getActiveHwClass();
+            const dateIso = document.getElementById('hwDateInput').value || getTodayStr();
+            if (!cls.records) cls.records = {};
+            if (!cls.records[dateIso]) cls.records[dateIso] = {};
+            const cur = cls.records[dateIso][studentName] || { noHw: false, noGear: false, note: '' };
+            cur.note = (noteVal || '').trim();
+            if (!cur.noHw && !cur.noGear && !cur.note) delete cls.records[dateIso][studentName];
+            else cls.records[dateIso][studentName] = cur;
+            await saveHwClass(cls);
+        };
+
+        window.removeHwStudent = async function(studentName) {
+            const cls = getActiveHwClass();
+            if (!confirm(`"${studentName}" bu sınıf listesinden çıkarılsın mı?`)) return;
+            cls.students = (cls.students || []).filter(s => s !== studentName);
+            renderHwClassSelect();
+            renderHwTable();
+            await saveHwClass(cls);
+        };
+
+        window.markAllOkForDate = async function() {
+            const cls = getActiveHwClass();
+            const dateIso = document.getElementById('hwDateInput').value || getTodayStr();
+            if (cls.records && cls.records[dateIso]) {
+                delete cls.records[dateIso];
+                renderHwTable();
+                await saveHwClass(cls);
+            }
+            showToast('✓ Seçili gün için tüm öğrenciler Tam olarak işaretlendi.');
+        };
+
+        function csvCell(v) {
+            return '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        }
+
+        window.exportHwCsv = function(mode) {
+            const cls = getActiveHwClass();
+            const students = cls.students || [];
+            if (!students.length) { showToast('İndirilecek öğrenci listesi bulunmuyor.'); return; }
+
+            const dateIso = document.getElementById('hwDateInput').value || getTodayStr();
+            const rows = [];
+
+            if (mode === 'day') {
+                const dateTr = formatDateTr(dateIso);
+                const dayRecs = (cls.records && cls.records[dateIso]) || {};
+                rows.push(['Sınıf', 'Tarih', 'Sıra', 'Öğrenci Adı Soyadı', 'Ödev Yok', 'Araç-Gereç Eksik', 'Not']);
+                students.forEach((s, i) => {
+                    const r = dayRecs[s] || {};
+                    rows.push([cls.name, dateTr, i + 1, s, r.noHw ? 'Ödev Yok' : 'Tam', r.noGear ? 'Eksik' : 'Tam', r.note || '']);
+                });
+            } else {
+                const dates = Object.keys(cls.records || {}).sort();
+                if (!dates.length) dates.push(dateIso);
+                rows.push(['Sınıf', 'Tarih', 'Öğrenci Adı Soyadı', 'Ödev Yok', 'Araç-Gereç Eksik', 'Not', 'Dönem Toplam Ödev Yok', 'Dönem Toplam Araç Eksik']);
+                dates.forEach(dt => {
+                    const dayRecs = (cls.records && cls.records[dt]) || {};
+                    students.forEach(s => {
+                        const r = dayRecs[s] || {};
+                        const tot = getStudentTotals(cls, s);
+                        rows.push([cls.name, formatDateTr(dt), s, r.noHw ? 'Ödev Yok' : 'Tam', r.noGear ? 'Eksik' : 'Tam', r.note || '', tot.noHw, tot.noGear]);
+                    });
+                });
+            }
+
+            const csvContent = '\uFEFF' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${cls.name}_odev_kontrol_${mode === 'day' ? dateIso : 'tum_kayitlar'}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('✓ Excel (CSV) dosyası indirildi!');
+        };
+
+        window.printHwReport = function() {
+            const cls = getActiveHwClass();
+            const students = cls.students || [];
+            if (!students.length) { showToast('Yazdırılacak öğrenci listesi bulunmuyor.'); return; }
+            const dateIso = document.getElementById('hwDateInput').value || getTodayStr();
+            const dateTr = formatDateTr(dateIso);
+            const dayRecs = (cls.records && cls.records[dateIso]) || {};
+
+            const trRows = students.map((s, i) => {
+                const r = dayRecs[s] || {};
+                const tot = getStudentTotals(cls, s);
+                return `<tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${esc(s)}</strong></td>
+                    <td>${dateTr}</td>
+                    <td style="color:${r.noHw ? '#b91c1c' : '#15803d'};font-weight:700;">${r.noHw ? 'Ödev Yok' : 'Tam'}</td>
+                    <td style="color:${r.noGear ? '#b45309' : '#15803d'};font-weight:700;">${r.noGear ? 'Eksik' : 'Tam'}</td>
+                    <td>${esc(r.note || '')}</td>
+                    <td>${tot.noHw} Ödev / ${tot.noGear} Araç</td>
+                </tr>`;
+            }).join('');
+
+            const w = window.open('', '_blank', 'width=900,height=700');
+            if (!w) { showToast('Lütfen açılır pencereye (popup) izin verin.'); return; }
+            w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>${esc(cls.name)} Ödev ve Araç-Gereç Raporu</title>
+                <style>
+                    body{font-family:Arial,sans-serif;padding:24px;color:#111;}
+                    h1{font-size:18px;margin:0 0 4px;} p{font-size:12px;color:#555;margin:0 0 16px;}
+                    table{width:100%;border-collapse:collapse;font-size:12px;}
+                    th,td{border:1px solid #ccc;padding:7px 9px;text-align:left;}
+                    th{background:#f3f4f6;}
+                </style></head><body>
+                <h1>${esc(cls.name)} — Ödev &amp; Araç-Gereç Kontrol Listesi</h1>
+                <p>Tarih: ${dateTr} • Halit Öğretmen</p>
+                <table><thead><tr><th>#</th><th>Öğrenci Adı Soyadı</th><th>Tarih</th><th>Ödev</th><th>Araç-Gereç</th><th>Not</th><th>Dönem Toplam</th></tr></thead>
+                <tbody>${trRows}</tbody></table>
+                <script>window.onload=function(){window.print();};<\/script>
+                </body></html>`);
+            w.document.close();
+        };
+
         // Başlangıç
         (async function boot() {
             if (cloudReady && db) {
@@ -696,8 +1226,18 @@
                 try {
                     teacherHash = await fetchTeacherHash();
                     db.collection('ogretmen_ozel').orderBy('createdAt', 'desc').onSnapshot(snap => {
-                        itemsList = snap.docs.map(d => d.data());
-                        if (isUnlocked) renderItemsGrid();
+                        const allDocs = snap.docs.map(d => d.data());
+                        itemsList = allDocs.filter(d => d.itemType !== 'homework_class');
+                        const cloudHw = allDocs.filter(d => d.itemType === 'homework_class');
+                        if (cloudHw.length) {
+                            hwClasses = cloudHw.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'tr'));
+                        }
+                        ensureDefaultHwClasses();
+                        if (isUnlocked) {
+                            renderItemsGrid();
+                            renderHwClassSelect();
+                            renderHwTable();
+                        }
                     }, () => {
                         cloudReady = false;
                         loadLocal();
