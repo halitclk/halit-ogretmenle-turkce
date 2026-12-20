@@ -150,6 +150,7 @@ const siteSearchIndex = [
     { type: "Türkçe Oyunu", icon: "🏹", title: "LGS Fiilimsi Avı", keywords: "oyun fiilimsi eylemsi isim fiil sıfat fiil zarf fiil 8. sınıf lgs", action: () => { switchGame('fiilimsi'); scrollToSection('oyunlar'); } },
 
     // Dijital Araçlar & Portallar
+    { type: "Öğretmen Kasası", icon: "🔒", title: "Öğretmen Özel (Parolalı Ders Oyunları ve Uygulama Kasası)", keywords: "öğretmen özel parola şifre harf rakam oyun yükle html uygulama ders kasası gizli", action: () => { window.location.href = 'ogretmen-ozel.html'; } },
     { type: "Gelişim Paneli", icon: "🚀", title: "5–7. Sınıf Gelişim ve Başarı Kontrol Paneli (Şifreli)", keywords: "5 6 7 sınıf kontrol paneli yazılı tarama görevler konu takibi şifreli öğrenci öğretmen", action: () => { window.location.href = 'ortaokul-kontrol-paneli.html'; } },
     { type: "Performans Paneli", icon: "📊", title: "LGS Deneme ve Soru Takip Kontrol Paneli (Şifreli)", keywords: "lgs 8. sınıf kontrol paneli deneme net puan soru takip grafik şifreli öğrenci öğretmen", action: () => { window.location.href = 'lgs-kontrol-paneli.html'; } },
     { type: "Akıllı Tahta Aracı", icon: "📲", title: "Tahtaya At (Telefondan Fotoğraf, PDF, Video Gönder)", keywords: "tahtaya at qr fotoğraf pdf video akıllı tahta telefon", action: () => { window.location.href = 'tahtaya-at.html'; } },

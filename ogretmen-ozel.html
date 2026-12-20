@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öğretmen Özel | Ders Oyunları & Uygulama Arşivi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Firebase Cloud Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    <style>
+        body {
+            background-color: #FBFAF7;
+            color: #1A1815;
+            font-family: 'Nunito', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .paper-card {
+            background: #FFFFFF;
+            border: 1.5px solid #E4DED2;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ÜST BAR -->
+    <header class="sticky top-0 z-40 bg-[#FBFAF7]/95 backdrop-blur-md border-b border-[#E4DED2]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E4DED2] hover:border-[#9A6F0F] text-xs font-extrabold text-[#1A1815] transition-colors shrink-0">
+                    <i class="ph-bold ph-arrow-left"></i>
+                    <span class="hidden sm:inline">Ana Sayfa</span>
+                </a>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-[#1A1815] text-[#FBFAF7] flex items-center justify-center text-lg shrink-0">
+                        <i class="ph-bold ph-lock-key"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="font-black text-sm sm:text-base text-[#1A1815] truncate block">Öğretmen Özel</span>
+                        <span class="text-[11px] font-bold text-[#9A6F0F] hidden sm:block">Halit Öğretmen • Ders İçi Oyun &amp; Uygulama Kasası</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <span id="cloudBadge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Çevrimiçi Bulut
+                </span>
+                <button id="logoutBtn" onclick="logoutTeacher()" class="hidden px-3.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-extrabold text-rose-700 transition-colors">
+                    Kilitle ve Çık
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================== -->
+    <!-- 1. ŞİFRELİ ÖĞRETMEN GİRİŞ EKRANI                            -->
+    <!-- =========================================================== -->
+    <section id="loginView" class="flex-1 flex items-center justify-center p-4 py-12">
+        <div class="max-w-md w-full paper-card p-7 sm:p-9 shadow-sm space-y-6">
+            <div class="text-center">
+                <div class="w-16 h-16 rounded-2xl bg-[#FFF3D6] border-2 border-[#E0C989] text-[#9A6F0F] flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i class="ph-bold ph-shield-check"></i>
+                </div>
+                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-[#F6ECD4] text-[#9A6F0F] mb-2">
+                    Yalnızca Öğretmen Erişimi
+                </span>
+                <h1 class="text-2xl font-black text-[#1A1815]">Öğretmen Özel Girişi</h1>
+                <p class="text-xs sm:text-sm text-[#6F6862] font-semibold mt-1.5 leading-relaxed">
+                    Derslerde kullanacağınız oyunlara, uygulamalara ve özel araçlara ulaşmak için parolanızı girin.
+                </p>
+            </div>
+
+            <div id="setupNotice" class="hidden p-4 rounded-2xl bg-[#FFF3D6] border border-[#E0C989] text-xs font-bold text-[#7A5608] leading-relaxed">
+                <strong>İlk Kurulum:</strong> Bu özel alan için henüz parola belirlemediniz. Aşağıya <strong>hem harf hem de rakam içeren</strong> (en az 6 karakterli) bir parola yazarak kilidi oluşturun.
+            </div>
+
+            <form id="teacherLoginForm" class="space-y-4">
+                <div>
+                    <label id="pwLabel" class="block text-xs font-extrabold text-[#6F6862] mb-1.5">Öğretmen Parolası</label>
+                    <div class="relative">
+                        <input id="pwInput" type="password" required autocomplete="current-password"
+                               placeholder="Harf ve rakamlardan oluşan parolanız..."
+                               class="w-full px-4 py-3 pr-11 rounded-xl border-2 border-[#E4DED2] bg-[#FBFAF7] text-sm font-bold text-[#1A1815] focus:border-[#C9962B] focus:outline-none">
+                        <button type="button" onclick="togglePwVisibility('pwInput', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#6F6862] hover:text-[#1A1815]" title="Göster/Gizle">
+                            <i class="ph-bold ph-eye text-lg"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-[#6F6862] font-semibold mt-1.5">
+                        Kural: En az 6 karakter, en az 1 harf ve 1 rakam (Örn: <code class="px-1 py-0.5 rounded bg-[#F6ECD4]">Turkce2026</code>)
+                    </p>
+                </div>
+
+                <div id="pwConfirmWrap" class="hidden">
+                    <label class="block text-xs font-extrabold text-[#6F6862] mb-1.5">Parolayı Tekrar Girin</label>
+                    <input id="pwConfirmInput" type="password" placeholder="Parolayı doğrulayın..."
+                           class="w-full px-4 py-3 rounded-xl border-2 border-[#E4DED2] bg-[#FBFAF7] text-sm font-bold text-[#1A1815] focus:border-[#C9962B] focus:outline-none">
+                </div>
+
+                <div id="loginErr" class="text-xs font-extrabold text-rose-600 min-h-[18px]"></div>
+
+                <button id="loginSubmitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-[#1A1815] hover:bg-[#9A6F0F] text-[#FBFAF7] font-extrabold text-sm transition-colors shadow-sm">
+                    Kilidi Aç ve Giriş Yap
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =========================================================== -->
+    <!-- 2. ÖĞRETMEN ÖZEL ÇALIŞMA ALANI                              -->
+    <!-- =========================================================== -->
+    <main id="workspaceView" class="hidden max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 space-y-8 flex-1">
+
+        <!-- Üst Hoşgeldin & Ekleme Butonu -->
+        <div class="paper-card p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 bg-[#FFFDF7] border-2 border-[#E0C989]">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FFF3D6] text-[#9A6F0F] text-xs font-extrabold mb-2">
+                    🔓 Öğretmen Kasası Açık
+                </span>
+                <h1 class="text-2xl sm:text-3xl font-black text-[#1A1815]">Ders İçi Oyunlar &amp; Özel Uygulamalar</h1>
+                <p class="text-xs sm:text-sm text-[#6F6862] font-semibold mt-1 max-w-2xl">
+                    Buraya bilgisayarınızdan kendi HTML oyunlarınızı yükleyebilir veya web linkleri (Wordwall, Kahoot, Google Sites, Canva vb.) ekleyip akıllı tahtada tek tıkla açabilirsiniz.
+                </p>
+            </div>
+            <button onclick="toggleAddPanel()" class="px-5 py-3.5 rounded-2xl bg-[#C9962B] hover:bg-[#9A6F0F] text-white font-extrabold text-xs sm:text-sm transition-colors shadow-sm flex items-center justify-center gap-2 shrink-0">
+                <i class="ph-bold ph-plus-circle text-lg"></i>
+                Yeni Oyun / Uygulama Ekle
+            </button>
+        </div>
+
+        <!-- YENİ OYUN / UYGULAMA YÜKLEME FORMU -->
+        <div id="addPanel" class="hidden paper-card p-6 sm:p-8 space-y-5 border-2 border-[#C9962B]">
+            <div class="flex items-center justify-between border-b border-[#E4DED2] pb-3">
+                <h2 class="text-lg font-black text-[#1A1815]">➕ Yeni Oyun veya Uygulama Yükle</h2>
+                <button onclick="toggleAddPanel(false)" class="text-xs font-extrabold text-[#6F6862] hover:text-[#1A1815]">Kapat ✕</button>
+            </div>
+
+            <!-- Ekleme Yöntemi Sekmeleri -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#F6ECD4]/70 border border-[#EADBB5] max-w-md">
+                <button type="button" id="srcTabFile" onclick="switchSourceTab('file')" class="py-2 rounded-xl text-xs font-extrabold bg-[#1A1815] text-white transition-all">
+                    📁 Bilgisayardan HTML / Dosya Yükle
+                </button>
+                <button type="button" id="srcTabLink" onclick="switchSourceTab('link')" class="py-2 rounded-xl text-xs font-extrabold text-[#6F6862] hover:text-[#1A1815] transition-all">
+                    🔗 Web Bağlantısı (Link) Ekle
+                </button>
+            </div>
+
+            <form id="addItemForm" class="space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="md:col-span-1">
+                        <label class="block text-xs font-extrabold text-[#6F6862] mb-1">Oyun / Uygulama Adı</label>
+                        <input id="itemTitle" type="text" required maxlength="80" placeholder="Örn: 6. Sınıf Sıfatlar Yarışması"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DED2] bg-[#FBFAF7] text-sm font-bold focus:border-[#C9962B] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#6F6862] mb-1">Kategori</label>
+                        <select id="itemCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DED2] bg-[#FBFAF7] text-sm font-bold">
+                            <option value="Oyun">🎮 Oyun</option>
+                            <option value="Uygulama">🧰 Uygulama / Araç</option>
+                            <option value="Etkinlik">🧩 Etkinlik / Quiz</option>
+                            <option value="Sunum">📊 Sunum / Video</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-[#6F6862] mb-1">Sınıf Düzeyi</label>
+                        <select id="itemGrade" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DED2] bg-[#FBFAF7] text-sm font-bold">
+                            <option value="Tümü">Tüm Sınıflar</option>
+                            <option value="5">5. Sınıf</option>
+                            <option value="6">6. Sınıf</option>
+                            <option value="7">7. Sınıf</option>
+                            <option value="8">8. Sınıf / LGS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-[#6F6862] mb-1">Kısa Açıklama (İsteğe bağlı)</label>
+                    <input id="itemDesc" type="text" maxlength="140" placeholder="Örn: Ders sonunda 2 takımlı kelime yarışması olarak oynanır."
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DED2] bg-[#FBFAF7] text-sm font-semibold focus:border-[#C9962B] focus:outline-none">
+                </div>
+
+                <!-- Dosya Yükleme Kutusu -->
+                <div id="fileSourceBox">
+                    <label class="block text-xs font-extrabold text-[#6F6862] mb-1.5">HTML Oyunu veya PDF/Görsel Seç (.html, .htm, .pdf, .jpg, .png)</label>
+                    <label for="itemFileInput" class="cursor-pointer block p-5 rounded-2xl border-2 border-dashed border-[#E0C989] bg-[#FFFDF7] hover:bg-[#FFF3D6]/50 text-center transition-colors">
+                        <i class="ph-bold ph-upload-simple text-2xl text-[#9A6F0F]"></i>
+                        <div id="selectedFileName" class="text-sm font-extrabold text-[#1A1815] mt-1">Bilgisayardan Oyun / Uygulama Dosyası Seç</div>
+                        <div class="text-[11px] text-[#6F6862] mt-0.5">Seçtiğiniz HTML oyunu doğrudan buluta kaydedilir ve akıllı tahtada tam ekran çalışır! (Maks. ~750 KB)</div>
+                        <input id="itemFileInput" type="file" accept=".html,.htm,.pdf,image/*" class="hidden" onchange="handleFilePick(event)">
+                    </label>
+                </div>
+
+                <!-- Link Ekleme Kutusu -->
+                <div id="linkSourceBox" class="hidden">
+                    <label class="block text-xs font-extrabold text-[#6F6862] mb-1">Web / Uygulama Adresi (URL)</label>
+                    <input id="itemUrlInput" type="url" placeholder="https://wordwall.net/... veya https://sites.google.com/..."
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DED2] bg-[#FBFAF7] text-sm font-bold focus:border-[#C9962B] focus:outline-none">
+                    <p class="text-[11px] text-[#6F6862] mt-1">Not: Bazı siteler (örn. Kahoot) gömülü açılmaya izin vermiyorsa karttaki "Yeni Sekmede Aç" butonuyla sorunsuz açılır.</p>
+                </div>
+
+                <div id="addErr" class="text-xs font-extrabold text-rose-600 min-h-[16px]"></div>
+
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="toggleAddPanel(false)" class="px-4 py-2.5 rounded-xl border border-[#E4DED2] text-xs font-extrabold text-[#6F6862]">Vazgeç</button>
+                    <button type="submit" id="saveItemBtn" class="px-6 py-2.5 rounded-xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white text-xs sm:text-sm font-extrabold transition-colors">
+                        ✓ Kasaya Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- FİLTRE VE ARAMA ÇUBUĞU -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div id="gradeFilterBtns" class="flex flex-wrap gap-2">
+                <button data-g="all" onclick="setGradeFilter('all')" class="g-flt px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#1A1815] text-white">Tümü</button>
+                <button data-g="5" onclick="setGradeFilter('5')" class="g-flt px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E4DED2] text-[#6F6862]">5. Sınıf</button>
+                <button data-g="6" onclick="setGradeFilter('6')" class="g-flt px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E4DED2] text-[#6F6862]">6. Sınıf</button>
+                <button data-g="7" onclick="setGradeFilter('7')" class="g-flt px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E4DED2] text-[#6F6862]">7. Sınıf</button>
+                <button data-g="8" onclick="setGradeFilter('8')" class="g-flt px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E4DED2] text-[#6F6862]">8. Sınıf / LGS</button>
+            </div>
+            <input id="searchBox" type="text" oninput="renderItemsGrid()" placeholder="Oyun veya uygulama ara..."
+                   class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-[#E4DED2] bg-white text-xs font-bold focus:border-[#C9962B] focus:outline-none">
+        </div>
+
+        <!-- KAYITLI OYUNLAR VE UYGULAMALAR LİSTESİ -->
+        <div id="itemsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- PAROLA DEĞİŞTİRME KUTUSU -->
+        <div class="paper-card p-5">
+            <details>
+                <summary class="cursor-pointer text-xs font-extrabold text-[#9A6F0F]">🔑 Öğretmen Özel Parolasını Değiştir</summary>
+                <form id="changePwForm" class="mt-3 flex flex-wrap gap-2 items-center">
+                    <input id="newPwInput" type="password" required placeholder="Yeni parola (harf + rakam, en az 6 karakter)"
+                           class="flex-1 min-w-[240px] px-3.5 py-2 rounded-xl border border-[#E4DED2] bg-[#FBFAF7] text-xs font-bold">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white text-xs font-extrabold">Parolayı Güncelle</button>
+                    <span id="changePwMsg" class="text-xs font-extrabold"></span>
+                </form>
+            </details>
+        </div>
+
+    </main>
+
+    <!-- =========================================================== -->
+    <!-- 3. TAM EKRAN OYUN / UYGULAMA ÇALIŞTIRMA MODALI              -->
+    <!-- =========================================================== -->
+    <div id="runnerModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 flex flex-col">
+        <div class="px-4 sm:px-6 py-3 bg-[#1A1815] text-[#FBFAF7] flex items-center justify-between gap-3 border-b border-white/10">
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="runnerBadge" class="px-2.5 py-0.5 rounded-lg bg-[#C9962B] text-[#1A1815] text-[11px] font-black shrink-0">OYUN</span>
+                <h3 id="runnerTitle" class="text-sm sm:text-base font-extrabold truncate">Uygulama</h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a id="runnerNewTabBtn" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1">
+                    <i class="ph-bold ph-arrow-square-out"></i> Yeni Sekme
+                </a>
+                <button onclick="fullscreenRunner()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center gap-1" title="Tam Ekran">
+                    <i class="ph-bold ph-arrows-out"></i> Tam Ekran
+                </button>
+                <button onclick="closeRunner()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-extrabold">
+                    Kapat ✕
+                </button>
+            </div>
+        </div>
+        <div id="runnerStage" class="flex-1 bg-white overflow-hidden"></div>
+    </div>
+
+    <div id="toastMsg" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-[#1A1815] text-[#FBFAF7] text-xs font-extrabold shadow-xl"></div>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // Firebase Yapılandırması (Bağımsız koleksiyon: ogretmen_ozel & config/ozel_teacher)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAW2WeIQKF9OH8LZCWY9yLvwnBpXzhcehI",
+            authDomain: "okuma-yolculugum.firebaseapp.com",
+            projectId: "okuma-yolculugum",
+            storageBucket: "okuma-yolculugum.firebasestorage.app",
+            messagingSenderId: "1029589352584",
+            appId: "1:1029589352584:web:b135f74a5547d5e26a5f3d"
+        };
+
+        let db = null, cloudReady = false;
+        const LS_KEY = 'halit_ogretmen_ozel_v1';
+        const SESSION_KEY = 'halit_ozel_oturum_v1';
+
+        try {
+            if (typeof firebase !== 'undefined') {
+                if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                cloudReady = true;
+            }
+        } catch (e) { cloudReady = false; }
+
+        let teacherHash = null;
+        let itemsList = [];
+        let isUnlocked = false;
+        let sourceMode = 'file'; // 'file' | 'link'
+        let pickedFilePayload = null; // { fileType: 'html'|'pdf'|'image', content, fileName }
+        let activeGradeFilter = 'all';
+
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+        function showToast(msg) {
+            const t = document.getElementById('toastMsg');
+            t.textContent = msg; t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        // Parola kuralı: En az 6 karakter, en az 1 harf (Türkçe dahil) ve 1 rakam
+        function validateAlphanumericPw(pw) {
+            if (!pw || pw.length < 6) return 'Parola en az 6 karakter olmalıdır.';
+            if (!/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(pw)) return 'Parolada en az 1 harf bulunmalıdır.';
+            if (!/[0-9]/.test(pw)) return 'Parolada en az 1 rakam bulunmalıdır.';
+            return '';
+        }
+
+        async function hashPw(pw) {
+            const str = 'ozel1:halit:' + pw;
+            try {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+                return Array.from(new Uint8Array(buf)).map(x => x.toString(16).padStart(2,'0')).join('');
+            } catch (e) {
+                let h = 5381; for (let i=0;i<str.length;i++) h=((h<<5)+h+str.charCodeAt(i))|0;
+                return 'x' + (h>>>0).toString(16);
+            }
+        }
+
+        window.togglePwVisibility = function(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            const isPw = inp.type === 'password';
+            inp.type = isPw ? 'text' : 'password';
+            btn.innerHTML = `<i class="ph-bold ${isPw ? 'ph-eye-slash' : 'ph-eye'} text-lg"></i>`;
+        };
+
+        // Depolama
+        function loadLocal() {
+            try {
+                const d = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+                if (d) { teacherHash = d.hash || null; itemsList = d.items || []; }
+            } catch (e) {}
+        }
+        function saveLocal() {
+            try { localStorage.setItem(LS_KEY, JSON.stringify({ hash: teacherHash, items: itemsList })); } catch (e) {}
+        }
+        async function fetchTeacherHash() {
+            if (cloudReady && db) {
+                try {
+                    const snap = await db.collection('config').doc('ozel_teacher').get();
+                    return snap.exists ? (snap.data().hash || null) : null;
+                } catch (e) { return null; }
+            }
+            return teacherHash;
+        }
+        async function saveTeacherHash(h) {
+            teacherHash = h;
+            if (cloudReady && db) await db.collection('config').doc('ozel_teacher').set({ hash: h });
+            else saveLocal();
+        }
+        async function addCloudItem(item) {
+            if (cloudReady && db) {
+                await db.collection('ogretmen_ozel').doc(item.id).set(item);
+            } else {
+                itemsList.unshift(item);
+                saveLocal();
+                renderItemsGrid();
+            }
+        }
+        async function deleteCloudItem(id) {
+            if (cloudReady && db) {
+                await db.collection('ogretmen_ozel').doc(id).delete();
+            } else {
+                itemsList = itemsList.filter(x => x.id !== id);
+                saveLocal();
+                renderItemsGrid();
+            }
+        }
+
+        // Giriş Akışı
+        function setupLoginScreen() {
+            const isFirst = !teacherHash;
+            document.getElementById('setupNotice').classList.toggle('hidden', !isFirst);
+            document.getElementById('pwConfirmWrap').classList.toggle('hidden', !isFirst);
+            document.getElementById('pwLabel').textContent = isFirst ? 'Yeni Öğretmen Parolası Belirle' : 'Öğretmen Parolası';
+            document.getElementById('loginSubmitBtn').textContent = isFirst ? 'Parolayı Kaydet ve Kasayı Aç' : 'Kilidi Aç ve Giriş Yap';
+        }
+
+        document.getElementById('teacherLoginForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const pw = document.getElementById('pwInput').value;
+            const errEl = document.getElementById('loginErr');
+            errEl.textContent = '';
+
+            teacherHash = await fetchTeacherHash();
+            if (!teacherHash) {
+                const ruleErr = validateAlphanumericPw(pw);
+                if (ruleErr) { errEl.textContent = ruleErr; return; }
+                const pw2 = document.getElementById('pwConfirmInput').value;
+                if (pw !== pw2) { errEl.textContent = 'İki parola birbiriyle eşleşmiyor.'; return; }
+                const h = await hashPw(pw);
+                await saveTeacherHash(h);
+                sessionStorage.setItem(SESSION_KEY, h);
+                unlockWorkspace();
+                showToast('✓ Parolanız oluşturuldu!');
+            } else {
+                const h = await hashPw(pw);
+                if (h !== teacherHash) { errEl.textContent = 'Parola hatalı, lütfen tekrar deneyin.'; return; }
+                sessionStorage.setItem(SESSION_KEY, h);
+                unlockWorkspace();
+            }
+        });
+
+        function unlockWorkspace() {
+            isUnlocked = true;
+            document.getElementById('pwInput').value = '';
+            document.getElementById('pwConfirmInput').value = '';
+            document.getElementById('loginView').classList.add('hidden');
+            document.getElementById('workspaceView').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            renderItemsGrid();
+        }
+
+        window.logoutTeacher = function() {
+            isUnlocked = false;
+            sessionStorage.removeItem(SESSION_KEY);
+            document.getElementById('workspaceView').classList.add('hidden');
+            document.getElementById('loginView').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+            setupLoginScreen();
+        };
+
+        document.getElementById('changePwForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const np = document.getElementById('newPwInput').value;
+            const msg = document.getElementById('changePwMsg');
+            const ruleErr = validateAlphanumericPw(np);
+            if (ruleErr) { msg.textContent = ruleErr; msg.className = 'text-xs font-extrabold text-rose-600'; return; }
+            const h = await hashPw(np);
+            await saveTeacherHash(h);
+            sessionStorage.setItem(SESSION_KEY, h);
+            document.getElementById('newPwInput').value = '';
+            msg.textContent = '✓ Parola güncellendi!';
+            msg.className = 'text-xs font-extrabold text-emerald-700';
+            setTimeout(() => msg.textContent = '', 4000);
+        });
+
+        // Yeni Öğe Ekleme
+        window.toggleAddPanel = function(force) {
+            const p = document.getElementById('addPanel');
+            if (typeof force === 'boolean') p.classList.toggle('hidden', !force);
+            else p.classList.toggle('hidden');
+        };
+
+        window.switchSourceTab = function(mode) {
+            sourceMode = mode;
+            document.getElementById('srcTabFile').className = mode==='file' ? 'py-2 rounded-xl text-xs font-extrabold bg-[#1A1815] text-white transition-all' : 'py-2 rounded-xl text-xs font-extrabold text-[#6F6862] hover:text-[#1A1815] transition-all';
+            document.getElementById('srcTabLink').className = mode==='link' ? 'py-2 rounded-xl text-xs font-extrabold bg-[#1A1815] text-white transition-all' : 'py-2 rounded-xl text-xs font-extrabold text-[#6F6862] hover:text-[#1A1815] transition-all';
+            document.getElementById('fileSourceBox').classList.toggle('hidden', mode !== 'file');
+            document.getElementById('linkSourceBox').classList.toggle('hidden', mode !== 'link');
+        };
+
+        window.handleFilePick = function(ev) {
+            const file = ev.target.files?.[0];
+            const errEl = document.getElementById('addErr');
+            errEl.textContent = '';
+            pickedFilePayload = null;
+            if (!file) return;
+
+            if (file.size > 760 * 1024) {
+                errEl.textContent = 'Dosya boyutu 750 KB sınırını aşıyor. Daha büyük dosyalar için Google Drive / Web linki yöntemini kullanabilirsiniz.';
+                ev.target.value = '';
+                return;
+            }
+
+            document.getElementById('selectedFileName').textContent = '✓ Seçildi: ' + file.name;
+            if (!document.getElementById('itemTitle').value.trim()) {
+                document.getElementById('itemTitle').value = file.name.replace(/\.[^.]+$/, '');
+            }
+
+            const reader = new FileReader();
+            if (/\.html?$/i.test(file.name) || file.type === 'text/html') {
+                reader.onload = e => {
+                    pickedFilePayload = { sourceType: 'html', fileName: file.name, content: e.target.result };
+                };
+                reader.readAsText(file, 'UTF-8');
+            } else if (file.type === 'application/pdf') {
+                reader.onload = e => {
+                    pickedFilePayload = { sourceType: 'pdf', fileName: file.name, content: e.target.result };
+                };
+                reader.readAsDataURL(file);
+            } else if (file.type.startsWith('image/')) {
+                reader.onload = e => {
+                    pickedFilePayload = { sourceType: 'image', fileName: file.name, content: e.target.result };
+                };
+                reader.readAsDataURL(file);
+            } else {
+                errEl.textContent = 'Desteklenen dosya türleri: HTML (.html), PDF ve görseller.';
+            }
+        };
+
+        document.getElementById('addItemForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const errEl = document.getElementById('addErr');
+            errEl.textContent = '';
+
+            const title = document.getElementById('itemTitle').value.trim();
+            const category = document.getElementById('itemCategory').value;
+            const grade = document.getElementById('itemGrade').value;
+            const desc = document.getElementById('itemDesc').value.trim();
+
+            if (!title) { errEl.textContent = 'Lütfen bir başlık yazın.'; return; }
+
+            let payload = null;
+            if (sourceMode === 'file') {
+                if (!pickedFilePayload) { errEl.textContent = 'Lütfen bilgisayarınızdan bir dosya seçin.'; return; }
+                payload = pickedFilePayload;
+            } else {
+                const url = document.getElementById('itemUrlInput').value.trim();
+                if (!/^https?:\/\//i.test(url)) { errEl.textContent = 'Lütfen https:// ile başlayan geçerli bir bağlantı girin.'; return; }
+                payload = { sourceType: 'link', content: url, fileName: '' };
+            }
+
+            const btn = document.getElementById('saveItemBtn');
+            btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+            try {
+                await addCloudItem({
+                    id: 'oz_' + Date.now(),
+                    title, category, grade, desc,
+                    sourceType: payload.sourceType,
+                    fileName: payload.fileName || '',
+                    content: payload.content,
+                    createdAt: Date.now()
+                });
+                e.target.reset();
+                pickedFilePayload = null;
+                document.getElementById('selectedFileName').textContent = 'Bilgisayardan Oyun / Uygulama Dosyası Seç';
+                toggleAddPanel(false);
+                showToast('✓ Ders materyaliniz kasaya kaydedildi!');
+            } catch (err) {
+                errEl.textContent = 'Kaydedilemedi: Dosya çok büyük olabilir veya bağlantı hatası oluştu.';
+            } finally {
+                btn.disabled = false; btn.textContent = '✓ Kasaya Kaydet';
+            }
+        });
+
+        window.setGradeFilter = function(g) {
+            activeGradeFilter = g;
+            document.querySelectorAll('.g-flt').forEach(b => {
+                b.className = b.dataset.g === g
+                    ? 'g-flt px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#1A1815] text-white'
+                    : 'g-flt px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-[#E4DED2] text-[#6F6862]';
+            });
+            renderItemsGrid();
+        };
+
+        window.renderItemsGrid = function() {
+            const grid = document.getElementById('itemsGrid');
+            const q = (document.getElementById('searchBox').value || '').toLocaleLowerCase('tr').trim();
+            const list = itemsList.filter(it => {
+                if (activeGradeFilter !== 'all' && it.grade !== activeGradeFilter) return false;
+                if (q && !(it.title + ' ' + it.desc + ' ' + it.category).toLocaleLowerCase('tr').includes(q)) return false;
+                return true;
+            });
+
+            if (!list.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full paper-card p-10 text-center space-y-2">
+                        <div class="text-3xl">📦</div>
+                        <div class="text-sm font-extrabold text-[#1A1815]">Henüz bu alanda oyun veya uygulama eklenmemiş</div>
+                        <div class="text-xs text-[#6F6862]">Sağ üstteki <strong>"Yeni Oyun / Uygulama Ekle"</strong> butonundan bilgisayarınızdaki HTML oyunlarını veya web linklerini ekleyebilirsiniz.</div>
+                    </div>`;
+                return;
+            }
+
+            const catIcons = { Oyun:'🎮', Uygulama:'🧰', Etkinlik:'🧩', Sunum:'📊' };
+            const typeNames = { html:'HTML Oyun', pdf:'PDF Belge', image:'Görsel', link:'Web Bağlantısı' };
+
+            grid.innerHTML = list.map(it => `
+                <div class="paper-card p-5 flex flex-col justify-between hover:border-[#C9962B] hover:shadow-md transition-all">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF3D6] text-[#9A6F0F]">
+                                ${catIcons[it.category] || '📌'} ${esc(it.category)} • ${it.grade==='Tümü'?'Tümü':it.grade+'. Sınıf'}
+                            </span>
+                            <span class="text-[10px] font-bold text-[#6F6862]">${typeNames[it.sourceType] || ''}</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-[#1A1815] leading-snug">${esc(it.title)}</h3>
+                        <p class="text-xs text-[#6F6862] mt-1.5 line-clamp-2 leading-relaxed">${esc(it.desc || 'Ders içi kullanım için kaydedilmiş özel içerik.')}</p>
+                    </div>
+                    <div class="mt-5 pt-3.5 border-t border-[#E4DED2]/70 flex items-center justify-between gap-2">
+                        <button onclick="openRunner('${esc(it.id)}')" class="flex-1 py-2 px-3 rounded-xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white text-xs font-extrabold transition-colors flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-play-circle text-base"></i> Çalıştır
+                        </button>
+                        <button onclick="deleteItem('${esc(it.id)}')" class="p-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold" title="Sil">
+                            <i class="ph-bold ph-trash text-base"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.deleteItem = async function(id) {
+            if (!confirm('Bu oyun/uygulama kalıcı olarak silinsin mi?')) return;
+            await deleteCloudItem(id);
+            showToast('Silindi.');
+        };
+
+        // Tam Ekran Çalıştırıcı
+        let activeBlobUrl = null;
+        window.openRunner = function(id) {
+            const it = itemsList.find(x => x.id === id);
+            if (!it) return;
+            if (activeBlobUrl) { URL.revokeObjectURL(activeBlobUrl); activeBlobUrl = null; }
+
+            document.getElementById('runnerBadge').textContent = (it.category || 'UYGULAMA').toUpperCase();
+            document.getElementById('runnerTitle').textContent = it.title;
+            const stage = document.getElementById('runnerStage');
+            const newTabBtn = document.getElementById('runnerNewTabBtn');
+
+            if (it.sourceType === 'html') {
+                const blob = new Blob([it.content], { type: 'text/html;charset=utf-8' });
+                activeBlobUrl = URL.createObjectURL(blob);
+                newTabBtn.href = activeBlobUrl;
+                newTabBtn.classList.remove('hidden');
+                stage.innerHTML = `<iframe id="runnerFrame" src="${activeBlobUrl}" class="w-full h-full border-0" allow="fullscreen"></iframe>`;
+            } else if (it.sourceType === 'link') {
+                newTabBtn.href = it.content;
+                newTabBtn.classList.remove('hidden');
+                stage.innerHTML = `<iframe id="runnerFrame" src="${esc(it.content)}" class="w-full h-full border-0" allow="fullscreen"></iframe>`;
+            } else if (it.sourceType === 'pdf') {
+                newTabBtn.href = it.content;
+                newTabBtn.classList.remove('hidden');
+                stage.innerHTML = `<iframe src="${it.content}" class="w-full h-full border-0"></iframe>`;
+            } else if (it.sourceType === 'image') {
+                newTabBtn.href = it.content;
+                newTabBtn.classList.remove('hidden');
+                stage.innerHTML = `<div class="w-full h-full bg-slate-950 flex items-center justify-center p-4"><img src="${it.content}" class="max-h-full max-w-full rounded-xl"></div>`;
+            }
+
+            document.getElementById('runnerModal').classList.remove('hidden');
+        };
+
+        window.closeRunner = function() {
+            document.getElementById('runnerModal').classList.add('hidden');
+            document.getElementById('runnerStage').innerHTML = '';
+            if (activeBlobUrl) { URL.revokeObjectURL(activeBlobUrl); activeBlobUrl = null; }
+        };
+
+        window.fullscreenRunner = function() {
+            const modal = document.getElementById('runnerModal');
+            if (!document.fullscreenElement) modal.requestFullscreen && modal.requestFullscreen();
+            else document.exitFullscreen && document.exitFullscreen();
+        };
+
+        // Başlangıç
+        (async function boot() {
+            if (cloudReady && db) {
+                document.getElementById('cloudBadge').classList.remove('hidden');
+                document.getElementById('cloudBadge').classList.add('inline-flex');
+                try {
+                    teacherHash = await fetchTeacherHash();
+                    db.collection('ogretmen_ozel').orderBy('createdAt', 'desc').onSnapshot(snap => {
+                        itemsList = snap.docs.map(d => d.data());
+                        if (isUnlocked) renderItemsGrid();
+                    }, () => {
+                        cloudReady = false;
+                        loadLocal();
+                        setupLoginScreen();
+                    });
+                } catch (e) {
+                    cloudReady = false;
+                    loadLocal();
+                }
+            } else {
+                loadLocal();
+            }
+
+            // Oturum kontrolü
+            const savedSess = sessionStorage.getItem(SESSION_KEY);
+            if (teacherHash && savedSess && savedSess === teacherHash) {
+                unlockWorkspace();
+            } else {
+                setupLoginScreen();
+            }
+        })();
+    })();
+    </script>
+</body>
+</html>
