@@ -408,6 +408,15 @@
                         </div>
                         <i class="ph-bold ph-arrow-right text-[#9A6F0F] text-lg shrink-0"></i>
                     </button>
+
+                    <button onclick="openClassTool('proverb')" class="md:col-span-2 text-left p-5 rounded-2xl bg-[#F6ECD4] dark:bg-slate-900 border border-[#EADBB5] dark:border-slate-700 hover:border-[#9A6F0F] hover:shadow-md transition-all flex items-center gap-4 group">
+                        <div class="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 border border-[#EADBB5] dark:border-slate-700 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition-transform">📜</div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="text-base font-extrabold text-[#1A1815] dark:text-white">Günün Atasözü</h3>
+                            <p class="text-xs text-[#6F6862] dark:text-slate-400 mt-0.5">Ortaokul müfredatına uygun atasözleri ve anlamları arşivi.</p>
+                        </div>
+                        <i class="ph-bold ph-arrow-right text-[#9A6F0F] text-lg shrink-0"></i>
+                    </button>
                 </div>
 
                 <!-- Öne Çıkan Tahtaya At Şeridi -->
@@ -427,6 +436,68 @@
                         </a>
                         <a href="tahtaya-at.html?mod=telefon" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-800 border border-[#E0C989] dark:border-slate-700 hover:bg-[#FFF3D6] text-[#1A1815] dark:text-white font-extrabold text-xs sm:text-sm transition-colors flex items-center gap-2">
                             <i class="ph-bold ph-paper-plane-tilt text-base text-[#9A6F0F]"></i> Telefondan Gönder
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Hızlı Eğitim Portalları (ClassDojo, EBA, e-Okul) -->
+                <div class="mt-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#9A6F0F] dark:text-amber-400">Hızlı Eğitim Portalları</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <a href="https://www.classdojo.com/tr-tr/" target="_blank" rel="noopener noreferrer"
+                           class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-[#E4DED2] dark:border-slate-700 hover:border-emerald-500 hover:shadow-md transition-all flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center shrink-0 overflow-hidden">
+                                    <img src="https://www.google.com/s2/favicons?domain=classdojo.com&sz=64" alt="ClassDojo Logosu" class="w-7 h-7 object-contain"
+                                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden text-lg font-black text-emerald-600">CD</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-black text-[#1A1815] dark:text-white truncate">ClassDojo</div>
+                                    <div class="text-[11px] text-[#6F6862] dark:text-slate-400 truncate">Sınıf içi puan &amp; veli iletişimi</div>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 transition-colors">
+                                ClassDojo'ya Git →
+                            </span>
+                        </a>
+
+                        <a href="https://eba.gov.tr/" target="_blank" rel="noopener noreferrer"
+                           class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-[#E4DED2] dark:border-slate-700 hover:border-sky-500 hover:shadow-md transition-all flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800/60 flex items-center justify-center shrink-0 overflow-hidden">
+                                    <img src="https://www.google.com/s2/favicons?domain=eba.gov.tr&sz=64" alt="EBA Logosu" class="w-7 h-7 object-contain"
+                                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden text-xs font-black text-sky-600">EBA</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-black text-[#1A1815] dark:text-white truncate">EBA</div>
+                                    <div class="text-[11px] text-[#6F6862] dark:text-slate-400 truncate">Eğitim Bilişim Ağı</div>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-xl bg-sky-600 group-hover:bg-sky-700 text-white text-xs font-extrabold shrink-0 transition-colors">
+                                EBA'ya Git →
+                            </span>
+                        </a>
+
+                        <a href="https://e-okul.meb.gov.tr/" target="_blank" rel="noopener noreferrer"
+                           class="group p-4 rounded-2xl bg-white dark:bg-slate-900 border border-[#E4DED2] dark:border-slate-700 hover:border-rose-500 hover:shadow-md transition-all flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800/60 flex items-center justify-center shrink-0 overflow-hidden">
+                                    <img src="https://www.google.com/s2/favicons?domain=e-okul.meb.gov.tr&sz=64" alt="e-Okul Logosu" class="w-7 h-7 object-contain"
+                                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                                    <span class="hidden text-[11px] font-black text-rose-600">MEB</span>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-black text-[#1A1815] dark:text-white truncate">e-Okul</div>
+                                    <div class="text-[11px] text-[#6F6862] dark:text-slate-400 truncate">MEB Yönetim Bilgi Sistemi</div>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-xl bg-rose-600 group-hover:bg-rose-700 text-white text-xs font-extrabold shrink-0 transition-colors">
+                                e-Okul'a Git →
+                            </span>
                         </a>
                     </div>
                 </div>
@@ -1372,7 +1443,9 @@
         })();
     </script>
 
+    <!-- Deyimler & Atasözleri Veri Havuzu -->
+    <script src="deyimler-atasozleri-data.js"></script>
     <!-- Ana Uygulama Betiği -->
-    <script src="app.js?v=11"></script>
+    <script src="app.js?v=12"></script>
 </body>
 </html>

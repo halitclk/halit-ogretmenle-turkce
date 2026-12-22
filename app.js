@@ -158,7 +158,11 @@ const siteSearchIndex = [
     { type: "Sınıf Aracı", icon: "🎯", title: "Rastgele Öğrenci Seçici (Sözlü & Tahta Çarkı)", keywords: "rastgele öğrenci seçici çark kura sınıf araçları", action: () => openClassTool('picker') },
     { type: "Sınıf Aracı", icon: "⏱️", title: "Okuma & Etkinlik Sayacı (Geri Sayım)", keywords: "sayaç kronometre süre okuma saati paragraf zamanlayıcı", action: () => openClassTool('timer') },
     { type: "Sınıf Aracı", icon: "👥", title: "Otomatik Grup Oluşturucu (Münazara / Etkinlik)", keywords: "grup yap oluşturucu münazara takım bölme", action: () => openClassTool('groups') },
-    { type: "Sınıf Aracı", icon: "✨", title: "Günün Kelimesi & Deyimi Kartı", keywords: "günün kelimesi deyimi sözlük kelime dağarcığı", action: () => openClassTool('word') },
+    { type: "Sınıf Aracı", icon: "✨", title: "Günün Kelimesi & Deyimi Kartı", keywords: "günün kelimesi deyimi sözlük kelime dağarcığı deyimler", action: () => openClassTool('word') },
+    { type: "Sınıf Aracı", icon: "📜", title: "Günün Atasözü Kartı", keywords: "günün atasözü atasözleri atasözü anlamı", action: () => openClassTool('proverb') },
+    { type: "Portal", icon: "🟢", title: "ClassDojo'ya Git", keywords: "classdojo class dojo sınıf puanı veli", action: () => window.open('https://www.classdojo.com/tr-tr/', '_blank', 'noopener,noreferrer') },
+    { type: "Portal", icon: "🔵", title: "EBA'ya Git", keywords: "eba eğitim bilişim ağı meb", action: () => window.open('https://eba.gov.tr/', '_blank', 'noopener,noreferrer') },
+    { type: "Portal", icon: "🔴", title: "e-Okul'a Git", keywords: "e-okul eokul meb not devamsızlık", action: () => window.open('https://e-okul.meb.gov.tr/', '_blank', 'noopener,noreferrer') },
 
     // Materyaller (Dinamik eklenir)
     ...materialsData.map(m => ({
@@ -422,10 +426,17 @@ const dailyWordsPool = [
     { word: "Münazara", type: "Sözcük", meaning: "İki grubun bir konu üzerinde karşılıklı tezlerini kanıtlarla savunduğu tartışma.", example: "Cuma günü 7. sınıflar arasında harika bir münazara düzenledik." },
     { word: "İğneyle kuyu kazmak", type: "Deyim", meaning: "Çok zor ve yavaş ilerleyen bir işi büyük sabırla yapmaya çalışmak.", example: "Bu kadar uzun metni tek tek çözümlemek adeta iğneyle kuyu kazmaktı." },
     { word: "Sürükleyici", type: "Sözcük", meaning: "Okuyucunun ilgisini baştan sona canlı tutan, elden bırakılamayan.", example: "Öylesine sürükleyici bir romandı ki bir haftada bitirdim." },
-    { word: "İncir çekirdeğini doldurmamak", type: "Deyim", meaning: "Çok önemsiz, değersiz ve küçük bir konu olmak.", example: "İncir çekirdeğini doldurmayacak bir sebeple tartışmaya gerek yok." }
+    { word: "İncir çekirdeğini doldurmamak", type: "Deyim", meaning: "Çok önemsiz, değersiz ve küçük bir konu olmak.", example: "İncir çekirdeğini doldurmayacak bir sebeple tartışmaya gerek yok." },
+    ...(Array.isArray(window.DEYIMLER_DATA) ? window.DEYIMLER_DATA.map(([word, meaning]) => ({ word, type: "Deyim", meaning })) : [])
 ];
 
+const dailyProverbsPool = Array.isArray(window.ATASOZLERI_DATA)
+    ? window.ATASOZLERI_DATA.map(([word, meaning]) => ({ word, type: "Atasözü", meaning }))
+    : [];
+
 let currentWordIdx = new Date().getDate() % dailyWordsPool.length;
+let currentProverbIdx = dailyProverbsPool.length ? (new Date().getDate() % dailyProverbsPool.length) : 0;
+let wordFilterType = 'all';
 let timerInterval = null;
 let timerRemaining = 15 * 60;
 let timerRunning = false;
@@ -537,6 +548,9 @@ window.openClassTool = function(tool) {
     } else if (tool === 'word') {
         classToolTitle.textContent = "✨ Günün Kelimesi & Deyimi";
         renderDailyWordCard();
+    } else if (tool === 'proverb') {
+        classToolTitle.textContent = "📜 Günün Atasözü";
+        renderDailyProverbCard();
     }
 
     classToolModal.classList.remove('hidden');
@@ -653,27 +667,93 @@ window.generateClassGroups = function() {
     `).join('');
 };
 
+function getFilteredWordsPool() {
+    if (wordFilterType === 'all') return dailyWordsPool;
+    return dailyWordsPool.filter(x => x.type === wordFilterType);
+}
+
+window.setWordFilterType = function(t) {
+    wordFilterType = t;
+    currentWordIdx = 0;
+    window.renderDailyWordCard();
+};
+
 window.renderDailyWordCard = function() {
-    const item = dailyWordsPool[currentWordIdx];
+    const pool = getFilteredWordsPool();
+    if (!pool.length) return;
+    if (currentWordIdx >= pool.length) currentWordIdx = 0;
+    const item = pool[currentWordIdx];
+    const exHtml = item.example ? `<div class="mt-4 p-3.5 rounded-2xl bg-[#F6ECD4]/70 dark:bg-slate-900 text-xs sm:text-sm text-[#6F6862] dark:text-slate-300 italic">“${item.example}”</div>` : '';
     classToolBody.innerHTML = `
-        <div class="space-y-5 text-center">
-            <div class="p-7 rounded-3xl bg-[#FFFDF7] dark:bg-slate-800 border-2 border-[#E0C989] dark:border-amber-700/60">
-                <span class="inline-block px-3 py-1 rounded-full bg-[#FFF3D6] dark:bg-amber-950/60 text-[#9A6F0F] dark:text-amber-300 text-xs font-extrabold uppercase">${item.type}</span>
-                <h4 class="text-3xl font-black text-[#1A1815] dark:text-white mt-3">${item.word}</h4>
-                <p class="text-sm sm:text-base text-[#1A1815] dark:text-slate-200 font-semibold mt-3 leading-relaxed">${item.meaning}</p>
-                <div class="mt-4 p-3.5 rounded-2xl bg-[#F6ECD4]/70 dark:bg-slate-900 text-xs sm:text-sm text-[#6F6862] dark:text-slate-300 italic">
-                    “${item.example}”
-                </div>
+        <div class="space-y-4 text-center">
+            <div class="flex flex-wrap justify-center gap-1.5">
+                <button onclick="setWordFilterType('all')" class="px-3 py-1 rounded-full text-xs font-extrabold ${wordFilterType==='all' ? 'bg-[#1A1815] dark:bg-amber-600 text-white' : 'bg-[#F6ECD4] dark:bg-slate-800 text-[#6F6862] dark:text-slate-300'}">Tümü (${dailyWordsPool.length})</button>
+                <button onclick="setWordFilterType('Sözcük')" class="px-3 py-1 rounded-full text-xs font-extrabold ${wordFilterType==='Sözcük' ? 'bg-[#1A1815] dark:bg-amber-600 text-white' : 'bg-[#F6ECD4] dark:bg-slate-800 text-[#6F6862] dark:text-slate-300'}">Sözcükler</button>
+                <button onclick="setWordFilterType('Deyim')" class="px-3 py-1 rounded-full text-xs font-extrabold ${wordFilterType==='Deyim' ? 'bg-[#1A1815] dark:bg-amber-600 text-white' : 'bg-[#F6ECD4] dark:bg-slate-800 text-[#6F6862] dark:text-slate-300'}">Deyimler (${dailyWordsPool.filter(x=>x.type==='Deyim').length})</button>
             </div>
-            <button onclick="nextDailyWord()" class="px-6 py-3 rounded-2xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white font-extrabold text-sm transition-colors inline-flex items-center gap-2">
-                <i class="ph-bold ph-shuffle"></i> Yeni Kelime / Deyim Getir
-            </button>
+            <div class="p-7 rounded-3xl bg-[#FFFDF7] dark:bg-slate-800 border-2 border-[#E0C989] dark:border-amber-700/60">
+                <span class="inline-block px-3 py-1 rounded-full bg-[#FFF3D6] dark:bg-amber-950/60 text-[#9A6F0F] dark:text-amber-300 text-xs font-extrabold uppercase">${item.type} • ${currentWordIdx + 1}/${pool.length}</span>
+                <h4 class="text-2xl sm:text-3xl font-black text-[#1A1815] dark:text-white mt-3">${item.word}</h4>
+                <p class="text-sm sm:text-base text-[#1A1815] dark:text-slate-200 font-semibold mt-3 leading-relaxed">${item.meaning}</p>
+                ${exHtml}
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="randomDailyWord()" class="px-5 py-3 rounded-2xl bg-[#C9962B] hover:bg-[#9A6F0F] text-white font-extrabold text-sm transition-colors inline-flex items-center gap-2">
+                    <i class="ph-bold ph-shuffle"></i> Rastgele Getir
+                </button>
+                <button onclick="nextDailyWord()" class="px-5 py-3 rounded-2xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white font-extrabold text-sm transition-colors inline-flex items-center gap-2">
+                    Sıradaki →
+                </button>
+            </div>
         </div>`;
 };
 
 window.nextDailyWord = function() {
-    currentWordIdx = (currentWordIdx + 1) % dailyWordsPool.length;
+    const pool = getFilteredWordsPool();
+    if (!pool.length) return;
+    currentWordIdx = (currentWordIdx + 1) % pool.length;
     window.renderDailyWordCard();
+};
+
+window.randomDailyWord = function() {
+    const pool = getFilteredWordsPool();
+    if (!pool.length) return;
+    currentWordIdx = Math.floor(Math.random() * pool.length);
+    window.renderDailyWordCard();
+};
+
+window.renderDailyProverbCard = function() {
+    if (!dailyProverbsPool.length) return;
+    if (currentProverbIdx >= dailyProverbsPool.length) currentProverbIdx = 0;
+    const item = dailyProverbsPool[currentProverbIdx];
+    classToolBody.innerHTML = `
+        <div class="space-y-4 text-center">
+            <div class="p-7 rounded-3xl bg-[#FFFDF7] dark:bg-slate-800 border-2 border-[#E0C989] dark:border-amber-700/60">
+                <span class="inline-block px-3 py-1 rounded-full bg-[#FFF3D6] dark:bg-amber-950/60 text-[#9A6F0F] dark:text-amber-300 text-xs font-extrabold uppercase">Atasözü • ${currentProverbIdx + 1}/${dailyProverbsPool.length}</span>
+                <h4 class="text-2xl sm:text-3xl font-black text-[#1A1815] dark:text-white mt-3 leading-snug">${item.word}</h4>
+                <p class="text-sm sm:text-base text-[#1A1815] dark:text-slate-200 font-semibold mt-3 leading-relaxed">${item.meaning}</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="randomDailyProverb()" class="px-5 py-3 rounded-2xl bg-[#C9962B] hover:bg-[#9A6F0F] text-white font-extrabold text-sm transition-colors inline-flex items-center gap-2">
+                    <i class="ph-bold ph-shuffle"></i> Rastgele Atasözü
+                </button>
+                <button onclick="nextDailyProverb()" class="px-5 py-3 rounded-2xl bg-[#1A1815] hover:bg-[#9A6F0F] text-white font-extrabold text-sm transition-colors inline-flex items-center gap-2">
+                    Sıradaki →
+                </button>
+            </div>
+        </div>`;
+};
+
+window.nextDailyProverb = function() {
+    if (!dailyProverbsPool.length) return;
+    currentProverbIdx = (currentProverbIdx + 1) % dailyProverbsPool.length;
+    window.renderDailyProverbCard();
+};
+
+window.randomDailyProverb = function() {
+    if (!dailyProverbsPool.length) return;
+    currentProverbIdx = Math.floor(Math.random() * dailyProverbsPool.length);
+    window.renderDailyProverbCard();
 };
 
 if (classToolModal) {
