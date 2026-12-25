@@ -1,5 +1,5 @@
 // ============================================================
-// HALİT ÖĞRETMENLE TÜRKÇE — ANA UYGULAMA BETİĞİ (app.js)
+// DERSİMİZ TÜRKÇE — ANA UYGULAMA BETİĞİ (app.js)
 // ============================================================
 
 // 1. DERS MATERYALLERİ VERİTABANI
